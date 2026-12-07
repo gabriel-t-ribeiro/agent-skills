@@ -1,8 +1,35 @@
 # agent-skills
 
-Custom skills for Google Antigravity (and compatible AI coding agents), synced via GitHub and installed via per-skill symlinks.
+A curated collection of production-ready skills for **Google Antigravity**, **Claude Code**, and compatible AI coding agents—built for scientific research, LaTeX publishing, engineering workflows, and strict repository automation.
 
-## Setup on a New Machine
+Instead of copy-pasting prompts across projects, `./install.sh` installs every skill via **per-skill symlinks**, so updates (`git pull`) go live everywhere immediately and you can mix in colleagues' skill repos without conflicts.
+
+---
+
+## Included Skills
+
+### Research, Writing & Publishing
+- **`scientific-writing`** — Minimum Viable Complexity (MVC) prose, epistemic calibration, 1:1 nomenclature (zero synonyms), upright descriptive subscripts, LaTeX invariants (`\autoref`, subfigure spacing), and automated `latexmk` PDF build + clutter purge.
+- **`scientific-figure-designer`** — Publication-grade Matplotlib plots and vector schematics following MIT AeroAstro figure-design principles and ISO/ASME dimensioning standards.
+- **`consensus-claim-checker`** — Verifies scientific claims against Consensus literature and extracts exact BibTeX citations.
+- **`paper-speed-reading`** — Triages and coaches 3-pass critical reading of research papers.
+- **`zotero-note-extractor`** — Extracts PDF highlights, comments, and annotations directly from local Zotero 7 SQLite databases.
+- **`scholar-kit`** — Bilingual (EN / PT-PT) readability, ADPE style, and PT-BR/AI-ism checks plus university vault automation.
+
+### Learning, Presentations & Media
+- **`anki-flashcards`** — Generates high-retention engineering flashcards (Theory, Method, Mental Model) and syncs via AnkiConnect.
+- **`concept-explainer`** — Socratic engineering mentor (Main Idea $\to$ Visual Explanation $\to$ Socratic Question).
+- **`keynote-presentations`** — Safe AppleScript workflow for editing `.key` decks without losing live edits.
+- **`audio-transcription`** — Local Apple Silicon GPU (`mlx-whisper`) and Gemini transcription with automatic terminology injection.
+
+### Agent & Repository Workflows
+- **`repo-preset`** — Scaffolds new Python repos and non-destructively adapts existing ones with `uv`, maximum-strictness Ruff, `ty`, `pytest`, and a hard no-comments gate.
+- **`caveman`** — Ultra-dense, zero-fluff communication mode to save tokens.
+- **`delegate-gemini`** — Offloads mechanical bulk tasks to Gemini CLI (`agy -p`).
+
+---
+
+## Quick Start
 
 ```bash
 git clone git@github.com:gabriel-t-ribeiro/agent-skills.git ~/Documents/GitHub/agent-skills
@@ -14,19 +41,16 @@ By default, `./install.sh` symlinks every skill in `skills/` into `~/.gemini/con
 
 ## Working with Colleagues' Skills
 
-Because `~/.gemini/config/skills/` uses individual per-skill symlinks, you can mix your own skills with colleagues' repositories without conflicts:
+Because `~/.gemini/config/skills/` uses individual per-skill symlinks, you can mix these skills with other repositories cleanly:
 
 ```bash
-# 1. Clone a colleague's skill repo anywhere (e.g. ~/Documents/GitHub/)
 git clone <colleague-repo-url> ~/Documents/GitHub/colleague-skills
-
-# 2. Link a whole repo of skills (or a single skill folder) into Antigravity
 ./install.sh --link ~/Documents/GitHub/colleague-skills
 ```
 
-To update a colleague's skills later, just `git pull` inside their repo — the symlinks stay live.
+To update later, run `git pull`—the symlinks stay live.
 
-## Script Options
+## Installer Options
 
 - `./install.sh --status` — list all installed skills and their symlink sources
 - `./install.sh --prune` — remove broken symlinks after deleting or renaming a skill
