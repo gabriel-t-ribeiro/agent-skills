@@ -52,7 +52,7 @@ Calibrate every claim against its empirical evidence:
 1. **Zero Synonyms (Strict 1:1 Lexical Mapping):**
    - Once a canonical term is introduced for a component, parameter, method, metric, or physical entity, **use that exact term everywhere** across prose, headings, captions, tables, and docstrings (e.g., always *"experimental setup"*, never alternating with *"test rig"* or *"apparatus"*).
 2. **Define Acronyms & Non-Standard Terms (Never Undefined in Titles):**
-   - Define every acronym and non-standard concept term on its first appearance in the prose.
+   - Define every acronym and non-standard concept term on its first appearance in the prose (e.g., *"reinforcement learning (RL)"*), and **use the acronym consistently thereafter** (e.g., *"RL"* everywhere after, never reverting to the full phrase).
    - **No undefined terms in titles:** Never use an acronym or non-standard concept word in a section, subsection, or figure/table title unless it has already been defined in the preceding text.
 2. **Active Voice for Original Contributions:**
    - Make novel work unmistakable: use *"we propose"*, *"we implement"*, *"we design"*, *"For X, we do A; for Y, we do B"* rather than ambiguous passive phrasing that sounds like a citation.
