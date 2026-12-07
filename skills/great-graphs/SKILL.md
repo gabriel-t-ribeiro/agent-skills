@@ -1,5 +1,5 @@
 ---
-name: welch-style-graphs
+name: great-graphs
 description: Generate publication-grade, minimalist scientific visualizations (2D plots, 3D surfaces, heatmaps, and vector fields) inspired by Welch Labs, defaulting to clean light mode for papers/reports with on-demand dark mode for web/presentations.
 ---
 
