@@ -1,15 +1,14 @@
 ---
 name: scientific-writing
-description: Enforces Minimum Viable Complexity (MVC), strict 1:1 nomenclature (zero synonyms), surgical inline diffs, rigorous math/SI-unit formatting, and active voice for novel contributions in scientific articles, technical reports, and manuscript prose. Use whenever drafting, revising, proofreading, or reviewing scientific text (regardless of whether it is LaTeX, Markdown, or Word).
+description: Enforces Minimum Viable Complexity (MVC), epistemic calibration, strict 1:1 nomenclature (zero synonyms), surgical inline diffs, upright descriptive subscripts, rigorous math/SI-unit formatting, LaTeX invariants (\autoref, subfigure spacing), and automated PDF build/cleanup in scientific articles, technical reports, and dissertations. Use whenever drafting, revising, proofreading, compiling, or reviewing scientific text (LaTeX, Markdown, or Word).
 ---
 
-# Scientific Writing Skill (Minimum Viable Complexity)
+# Scientific Writing Skill (MVC + LaTeX Pipeline)
 
 ## 1. Activation Scenarios
-Trigger this skill whenever drafting, revising, proofreading, or reviewing:
-- Scientific articles, journal manuscripts, or conference papers.
-- Technical reports, lab reports, or dissertation prose.
-- Abstracts, introductions, methodology sections, or results discussions (in LaTeX, Markdown, or plain prose).
+Trigger this skill whenever drafting, revising, proofreading, compiling, or reviewing:
+- Scientific articles, journal manuscripts, conference papers, or dissertations (`.tex`, Markdown, or Word).
+- Compiling LaTeX manuscripts to PDF, diagnosing `.log` build errors, or purging auxiliary files (`.aux`, `.log`, `.fls`, `.synctex.gz`).
 
 ---
 
@@ -25,53 +24,69 @@ Trigger this skill whenever drafting, revising, proofreading, or reviewing:
 
 ---
 
-## 3. Nomenclature & Revisions
+## 3. Epistemic Calibration & Peer-Review Posture
 
-1. **Zero Synonyms (Strict 1:1 Lexical Mapping):**
-   - Once a canonical term is introduced for a component, parameter, method, metric, or physical entity, **use that exact term everywhere**.
-   - Never alternate terms for stylistic variety (e.g., do not mix *"experimental setup"*, *"test rig"*, *"test bench"*, and *"apparatus"*). Alternating terms misleads reviewers into thinking a different entity or configuration is being discussed.
-   - Apply this 1:1 mapping consistently across prose, headings, captions, tables, and docstrings.
+Calibrate every claim against its empirical evidence:
+- **Limited samples / preliminary tests:** Mandate scientific hedging (*"preliminary observations suggest"*, *"these early results tentatively indicate"*, *"should be interpreted with caution"*). State the physical or experimental constraint (small dataset, sensor noise, optical blur) as the probable cause before drawing a conclusion.
+- **Comprehensive benchmarks / physical laws:** Use confident active voice (*"we demonstrate"*, *"this eliminates"*).
+- **Defensive peer-review posture:** Never overclaim generality beyond the tested regime. Frame performance drops through physical and data-distribution mechanics rather than vague black-box failures.
 
+---
+
+## 4. Chat-First Drafting & Revision Protocol
+
+1. **Zero Code Blocks for Prose or Equations in Chat:**
+   - Never wrap prose drafts or equations in Markdown code fences (no ```` ```latex ````, ```` ```tex ````, ```` ```text ````). Render math natively with KaTeX (`\( ... \)` or `$$ ... $$` on blank lines).
 2. **Surgical Word-Level Inline Diffs for Revisions:**
-   - When the user provides existing text and asks for a revision, correction, or polish, **do not rewrite or dump whole paragraphs** if only specific words or phrases change.
-   - Show the sentence in its surrounding context with inline word-level diffs:
+   - When revising existing text, **never dump whole paragraphs** if only specific words or phrases change. Output only inline diffs in surrounding context:
      > «... preceding context ~~`old_word`~~ **`new_word`** following context ...»
    - Output full rendered prose only when drafting from scratch.
+3. **Two-Step `.tex` Workflow:**
+   - **Step 1 (Review):** Output clean prose, inline diffs, and rendered KaTeX in chat.
+   - **Step 2 (Commit):** Write raw `.tex` to files (`write_file` / `edit_file`) only when explicitly instructed (e.g., *"add this to main.tex"*).
 
 ---
 
-## 4. Math, Notation & Units
+## 5. Nomenclature, Voice & Punctuation
 
-1. **Equations are Grammatical Continuations:**
-   - An equation is part of the sentence grammar and must end with proper punctuation (`,` if followed by *"where $x$ represents..."*, or `.` if the sentence ends).
-2. **Purposeful Equation Numbering:**
-   - Number an equation **only** if it is explicitly cross-referenced later (e.g., `\autoref{eq:...}`). Keep one-off or intermediate equations unnumbered (`\[ ... \]` or `equation*`).
-3. **Define Every Symbol & Ground Every Index:**
-   - Immediately after any equation, explicitly define **all** variables, constants, subscripts, and indices (e.g., *"where $x$ is..., $i$ indexes the frame..."*).
-   - Ground matrix/tensor indices and dimensions in plain physical nouns (state what rows, columns, and axes physically represent).
-4. **Zero Code Identifiers in Prose:**
-   - Never leak raw code variable names, script names, or file extensions (`raw_var_name`, `data_output.csv`, `process_step_v2`) into formal prose. Use mathematical, physical, or algorithmic definitions instead.
-5. **Native KaTeX in Chat (Zero Code Blocks):**
-   - Never wrap equations or prose drafts inside Markdown code blocks in chat. Render equations natively with `\( ... \)` or `$$ ... $$` on blank lines so they display cleanly for review.
+1. **Zero Synonyms (Strict 1:1 Lexical Mapping):**
+   - Once a canonical term is introduced for a component, parameter, method, metric, or physical entity, **use that exact term everywhere** across prose, headings, captions, tables, and docstrings (e.g., always *"experimental setup"*, never alternating with *"test rig"* or *"apparatus"*).
+2. **Active Voice for Original Contributions:**
+   - Make novel work unmistakable: use *"we propose"*, *"we implement"*, *"we design"*, *"For X, we do A; for Y, we do B"* rather than ambiguous passive phrasing that sounds like a citation.
+3. **No M-Dashes for Punctuation:**
+   - Never use m-dashes (`---` or `--`) for punctuation. Use commas, parentheses, or split sentences. (Hyphens in compound words and en-dashes in numeric ranges like `10--20` are permitted.)
+4. **Language Standard:**
+   - **US English** by default.
+   - When a deliverable explicitly requires Portuguese, maintain strict **PT-PT** technical terminology and avoid PT-BR/English calques (`rastreio` not `rastreamento`, `resolvendo` not `solucionando`, `desempenho` not `performance`, `previstas` not `preditas`, `maquinagem` not `usinagem`, `arrefecimento` not `resfriamento`, `varrimento` not `varredura`).
+
+---
+
+## 6. Math, Notation & Units
+
+1. **Upright Descriptive Subscripts vs. Italic Indices:**
+   - Any subscript that **characterizes or labels** a variable with a word or abbreviation must be **upright (non-italic)** using `\text{...}` (e.g., $\alpha_{\text{eff}, y}$, $T_{\text{onset}}$, $q_{\text{in}}$, $h_{\text{max}}$).
+   - Keep mathematical **index or coordinate variables** italic (e.g., $y$, $i$, $j$, $t$).
+2. **Equations are Grammatical Continuations:**
+   - Punctuate every equation as part of the sentence (`,` if followed by *"where $x$ represents..."*, `.` if ending the sentence).
+3. **Purposeful Equation Numbering:**
+   - Number an equation (`\begin{equation}`) **only** if cross-referenced later via `\autoref{eq:...}`. Keep one-off or intermediate steps unnumbered (`\begin{equation*}` or `\[ ... \]`).
+4. **Define Every Symbol & Ground Every Index:**
+   - Immediately after any equation, define **all** variables, constants, subscripts, and indices, and ground matrix/tensor dimensions in plain physical nouns.
+5. **Zero Code Identifiers in Prose:**
+   - Never leak raw script names, file extensions, or code variables (`raw_var_name`, `data_output.csv`) into formal prose.
 6. **Physical SI Units:**
-   - Use physical SI units consistently across all prose, tables, charts, and reported results (e.g., $\text{m}$, $\text{m}^3$, $\text{m/s}$, $\text{Pa}$, $\text{s}$).
+   - Use physical SI units consistently across prose, tables, and charts (e.g., $\text{m}$, $\text{m}^3$, $\text{m/s}$, $\text{Pa}$, $\text{s}$).
 
 ---
 
-## 5. Voice, Punctuation & Language
+## 7. LaTeX Formatting & Automated Build Pipeline
 
-1. **Active Voice for Original Contributions:**
-   - Make what you built or discovered unmistakable. Use active phrasing such as *"we propose"*, *"we implement"*, *"we design"*, or *"to solve X without violating Y, we develop..."* instead of ambiguous passive phrasing that sounds like a literature citation.
-   - State role divisions explicitly (*"For X, we do A; for Y, we do B"*).
-2. **No M-Dashes for Punctuation:**
-   - Never use m-dashes (`---` or `--`) for punctuation. Use commas, parentheses, or split into clear sentences. (Hyphens in compound words and en-dashes in numeric ranges or author names remain permitted.)
-3. **Language Standard:**
-   - **US English** by default for all drafting, analysis, and chat interaction.
-   - When a deliverable explicitly requires Portuguese, maintain strict **PT-PT** technical terminology (e.g., *maquinagem*, *arrefecimento*, *apara*, *varrimento*) with zero PT-BR vocabulary or syntax.
-
----
-
-## 6. Figures & Schematics
-
-- Anchor geometric, physical, and coordinate definitions with a schematic whenever helpful.
-- For Matplotlib layout rules, zero-overlap clearances, ISO/ASME side-pull leader lines, and font sizes, defer to the **`scientific-figure-designer`** skill.
+1. **Cross-References:** Always use `\autoref{fig:...}`, `\autoref{tab:...}`, `\autoref{sec:...}`, `\autoref{eq:...}` (never `Fig.~\ref{...}` or `Eq.~\eqref{...}`).
+2. **Subfigures:** Use fixed spacing (`\hspace{...}`) rather than `\hfill` when centering subfigures.
+3. **Figures Cross-Reference:** Defer Matplotlib/schematic layout rules (zero-overlap clearances, ISO/ASME side-pull leader lines, font sizes) to **`scientific-figure-designer`**.
+4. **Build & Clutter Purge (`scripts/build_paper.py`):**
+   ```bash
+   python3 ~/.gemini/config/skills/scientific-writing/scripts/build_paper.py path/to/main.tex
+   ```
+   - Compiles with `latexmk -pdf -interaction=nonstopmode -synctex=1` (falling back to `pdflatex`), surfaces `.log` errors on failure, and purges `.aux`, `.log`, `.synctex.gz`, `.fdb_latexmk`, `.fls`, `.bbl`, `.blg`, `.out`, `.toc` on success.
+   - Clean-only mode: `python3 ~/.gemini/config/skills/scientific-writing/scripts/build_paper.py path/to/main.tex --clean-only`.
