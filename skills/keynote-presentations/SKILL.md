@@ -1,6 +1,6 @@
 ---
 name: keynote-presentations
-description: Safe procedure for creating, editing and checking Apple Keynote presentations (.key) in this vault via AppleScript, so live edits by the user are never lost and no extra file versions appear. Use whenever the user asks to change, fix, add a slide to, update notes of, or build a Keynote deck (AP1/AP2 presentations, dpe_keynotes folder), or to convert a .pptx to Keynote.
+description: Safe procedure for creating, editing and checking Apple Keynote presentations (.key) in this vault via AppleScript, so live edits by the user are never lost and no extra file versions appear. Use whenever the user asks to change, fix, add a slide to, update notes of, or build a Keynote deck (presentations, keynotes folder), or to convert a .pptx to Keynote.
 ---
 
 # Keynote Presentations Skill: Edit the Live Document, Never the Stale File
@@ -14,7 +14,7 @@ The user edits their Keynote deck by hand in the app, often while the agent work
 3. **Never overwrite the .key file from outside Keynote** (no `cp`, no `rm` + copy, no Save As over it). Do not reopen the file from disk to "refresh" a document that is already open.
 4. **Never create a new version file** (`_v2`, `_v3`, `_v4`...). The user wants one file; Keynote's own version history (File > Revert To > Browse All Versions) is the safety net. If a recovery file is unavoidable, say so first and delete it afterwards.
 5. **First save the open document, then work.** Saving the live document before any change makes Keynote store a restore point in its own version history, with the user's pending edits included. Only then start editing. (Only for a document that already has a file; an untitled document would raise a Save dialog, so ask the user first.)
-6. **Also back up the file**, outside the vault: copy the .key to `~/Documents/claude_render/backup_<name>_<reason>.key`. A backup never replaces the live document.
+6. **Also back up the file**, outside the vault: copy the .key to `~/Documents/keynote_backups/backup_<name>_<reason>.key`. A backup never replaces the live document.
 7. **Do not guess what the user changed.** Read the current text of the slides you touch before editing (section 3) and edit on top of it.
 
 ## 2. Check the state first
@@ -57,7 +57,7 @@ ls -lT "<path>/<deck>.key"
 
 ```bash
 osascript -e 'tell application "Keynote" to export (document "<deck>.key") to POSIX file "<dir>/deck.pdf" as PDF'
-swift ~/.claude/skills/keynote-presentations/scripts/render_pdf_to_png.swift <dir>/deck.pdf <dir>
+swift ~/.gemini/config/skills/keynote-presentations/scripts/render_pdf_to_png.swift <dir>/deck.pdf <dir>
 ```
 `pdftoppm` and LibreOffice are not installed on this Mac; the Swift script renders each page to `slide-NN.png`. Then open the PNGs of the changed slides.
 

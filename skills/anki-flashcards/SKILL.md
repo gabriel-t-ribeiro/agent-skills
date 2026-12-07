@@ -116,7 +116,7 @@ First, output the candidate cards directly in the chat formatted as clean, easil
    - Execute `scripts/ankiconnect_sync.py` to push notes to `http://127.0.0.1:8765`.
    - **Auto-Launch Without Stealing Focus:** If Anki is closed, the script automatically launches it silently in the background (`open -g -a Anki`), waits a few seconds for AnkiConnect to respond, and syncs seamlessly without interrupting your workflow.
 5. **Log Content Coverage in the Project's Tracking Checklist (Mandatory):**
-   - **For University Vault (`0_uni_obsidian`):**
+   - **For Academic / University Vaults:**
      - Update the central checklist in `uni_todo.md` under `# Flashcards Anki (Importados com Sucesso)`:
        - If the entry already exists, ensure it is marked `- [x]`.
        - If it is a new topic/deck or new lecture content, add an explicit bullet detailing **exactly which parts of the course content/topics now have FCs**, the file path, and card count:
@@ -133,7 +133,7 @@ First, output the candidate cards directly in the chat formatted as clean, easil
 
 ## 5. End-to-End Vault Workflow (Autonomous Sequence)
 
-When invoked inside the academic vault (`0_uni_obsidian`):
+When invoked inside an academic Obsidian vault:
 
 1. **Check Pre-requisite Consolidated AI Note (`<disciplina>_ai_notes/`):**
    - Verify if `w<semana>_<disc>_ai_note.md` exists.

@@ -7,7 +7,7 @@ description: Runs the local scholar-kit toolkit for bilingual (EN / pt-PT) scien
 
 `scholar-kit` lives in `~/Documents/GitHub/scholar-kit` with its Python virtual environment at `~/Documents/GitHub/scholar-kit/.venv`.
 
-Never create a `.venv` inside the Obsidian vault (`0_uni_obsidian`) or Google Drive. Always invoke the binaries from `~/Documents/GitHub/scholar-kit/.venv/bin/`.
+Never create a `.venv` inside your Obsidian vault or cloud-synced folder. Always invoke the binaries from `~/Documents/GitHub/scholar-kit/.venv/bin/`.
 
 ## Executable Paths
 
@@ -73,10 +73,10 @@ Hub script: `"$VENV/python" "$SK_REPO/uni_vault/uni.py" <command>` (or `"$VENV/s
 | Command | Purpose | Example |
 |---|---|---|
 | `organize [--dry-run]` | Move loose `.md`/audio/PDF/prints from vault root into course folders | `uni.py organize --dry-run` |
-| `enrich <pdf_path>` | Extract slide text/structure from a lecture PDF | `uni.py enrich "vault/2m1s_ppfm/ppfm_pdfs/w38_ppfm_lecture1.pdf"` |
-| `transcribe <audio_path>` | Local Metal MLX-Whisper transcription + note linking | `uni.py transcribe "vault/2m1s_ppfm/ppfm_mp/w39_ppfm_a1.m4a"` |
-| `generate-note <weekly_note.md>` | Prepare folder/context for consolidated AI notes | `uni.py generate-note "vault/2m1s_ppfm/w39_ppfm_lecture.md"` |
-| `watch <discipline>` | Real-time class folder monitor (`dpe`, `ppfm`, `savi`, `ma`, `sem`, `adpe`) | `uni.py watch ppfm` |
+| `enrich <pdf_path>` | Extract slide text/structure from a lecture PDF | `uni.py enrich "vault/<course>/<disc>_pdfs/w38_<disc>_lecture1.pdf"` |
+| `transcribe <audio_path>` | Local Metal MLX-Whisper transcription + note linking | `uni.py transcribe "vault/<course>/<disc>_mp/w39_<disc>_a1.m4a"` |
+| `generate-note <weekly_note.md>` | Prepare folder/context for consolidated AI notes | `uni.py generate-note "vault/<course>/w39_<disc>_lecture.md"` |
+| `watch <discipline>` | Real-time class folder monitor (e.g., `<discipline>`) | `uni.py watch <discipline>` |
 | `test-cloud <audio>` | Benchmark cloud transcription (`--gemini` or `--groq`) | `uni.py test-cloud "<audio>" --gemini` |
 | `test-model <audio>` | Benchmark alternative local MLX Whisper model | `uni.py test-model "<audio>"` |
 
@@ -87,7 +87,7 @@ Hub script: `"$VENV/python" "$SK_REPO/uni_vault/uni.py" <command>` (or `"$VENV/s
 
 ## 3. Vault Naming & Link Hygiene (`vault_tidy.py`)
 
-Enforces `snake_case` English filenames in `0_uni_obsidian`.
+Enforces `snake_case` English filenames in the configured Obsidian vault.
 
 ```bash
 # List filenames outside the naming convention (safe, read-only)
@@ -104,4 +104,4 @@ Enforces `snake_case` English filenames in `0_uni_obsidian`.
 ```
 
 - Never rename vault files manually; always use `vault_tidy.py` (`plan` -> review -> `apply`) so wikilinks and `locator.md` stay intact.
-- Run `vault_tidy.py check` after creating or modifying files in `0_uni_obsidian`.
+- Run `vault_tidy.py check` after creating or modifying files in your Obsidian vault.
