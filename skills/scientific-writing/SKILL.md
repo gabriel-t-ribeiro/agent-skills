@@ -93,3 +93,29 @@ Calibrate every claim against its empirical evidence:
    ```
    - Compiles with `latexmk -pdf -interaction=nonstopmode -synctex=1` (falling back to `pdflatex`), surfaces `.log` errors on failure, and purges `.aux`, `.log`, `.synctex.gz`, `.fdb_latexmk`, `.fls`, `.bbl`, `.blg`, `.out`, `.toc` on success.
    - Clean-only mode: `python3 ~/.gemini/config/skills/scientific-writing/scripts/build_paper.py path/to/main.tex --clean-only`.
+
+---
+
+## 8. Paper, Thesis & Report Section Architecture
+
+Apply this structure by default across papers, theses, and technical reports. **If a course assignment, thesis template, or journal mandates its own outline/headings, follow that required structure and apply these quality rules within its matching sections:**
+
+1. **Keywords & Title:**
+   - Define keywords *first*, then build the title around them for database indexing.
+   - Avoid question-mark or sensationalist titles in formal deliverables (save catchy titles for conference talks).
+2. **Abstract:**
+   - Follow the strict progression: General context $\to$ Problem $\to$ Proposed solution $\to$ Methodology $\to$ Validation/Case study $\to$ Results $\to$ Concluding sentence.
+   - **No future work** in the abstract.
+3. **Introduction:**
+   - Progress from general background $\to$ specific theme $\to$ **Global vs. Specific Problem** (solve the specific problem as a contribution to the global one) $\to$ **Critical State of the Art** (explicitly state what prior work did *and did NOT* do to expose the gap; use comparison tables with author-chosen columns) $\to$ Research question, novelty, limitations, and reading guide.
+   - **Zero equations in the Introduction:** Use prose, conceptual schematics, and summary tables only; save equations for Methodology.
+4. **Methodology:**
+   - Write for experts (skip basic textbook derivations).
+   - Keep formulations general and **agnostic to the specific case study, material, or dataset**.
+5. **Results, Implementation & Validation:**
+   - Place case-study data collection, pipeline specifics, and experimental setup in *Results* (or *Implementation and Case Study*).
+   - Prefer **figures/charts over long tables** (move secondary tables to Appendix or Supplementary Material).
+   - Pair a small validation benchmark with a full showcase example.
+6. **Conclusions & Citations:**
+   - Omit Future Work by default (follow venue/course rules for Future Work and AI/author disclosures).
+   - Verify every DOI and citation against primary sources (`consensus-claim-checker`); never trust unverified LLM BibTeX.
