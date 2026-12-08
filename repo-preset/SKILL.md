@@ -15,26 +15,42 @@ description: Initializes new repositories from presets (or GitHub templates) and
   - Strict Ruff (`E, W, F, I, UP, B, SIM, C4, ERA, PIE, RET, RUF, PT, ARG, N, PL, PTH, T20`)
   - Hard no-comments gate (`scripts/check_no_comments.py` allowing only `# noqa`, `# type: ignore`, `# pragma:`)
   - `ty` type checker + `pytest`
-  - `.gitignore`, `.pre-commit-config.yaml`, `.github/workflows/ci.yml`, `AGENTS.md`
+  - `.gitignore`, `.pre-commit-config.yaml`, `.github/workflows/ci.yml` (when GitHub remote is present), `AGENTS.md`
 
-## Workflows
+---
 
-### 1. New Repository
-Use the GitHub template repository:
+## Workflow
+
+### Step 1: Explore
+Before writing anything in an existing repo, inspect:
+- `pyproject.toml` (existing `ruff`, `pytest`, or conflicting tools like `mypy`, `pyright`, `black`, `isort`)
+- `AGENTS.md` / `CLAUDE.md`
+- `git remote -v` (to check if GitHub CI applies)
+- `GLOSSARY.md` / `docs/adr/` (if missing and the user also wants issue-tracker / architecture workflow setup, suggest running `setup-matt-pocock-skills` or `domain-modeling`)
+
+### Step 2: Preview (`--dry-run`)
+Run `--dry-run` first and confirm the planned changes with the user:
+```bash
+python3 <skill-dir>/scripts/apply_preset.py <target_dir> --preset python-uv --mode adapt --dry-run
+```
+
+### Step 3: Apply
+**New Repository** (via GitHub template or local scaffold with `README.md`, `src/<pkg>/__init__.py`, and `tests/test_smoke.py`):
 ```bash
 gh repo create <name> --template gabriel-t-ribeiro/python-repo-preset --private --clone
-```
-Or scaffold locally from the skill's preset:
-```bash
-python3 ~/.gemini/config/skills/repo-preset/scripts/apply_preset.py <target_dir> --preset python-uv --mode new --name <project-name>
+# or locally:
+python3 <skill-dir>/scripts/apply_preset.py <target_dir> --preset python-uv --mode new --name <project-name>
 ```
 
-### 2. Adapt Existing Repository (Non-Destructive Merge)
-Run:
+**Adapt Existing Repository** (non-destructive merge; updates `AGENTS.md` or `CLAUDE.md` via `<!-- repo-preset:start/end -->` markers):
 ```bash
-python3 ~/.gemini/config/skills/repo-preset/scripts/apply_preset.py <target_dir> --preset python-uv --mode adapt
+python3 <skill-dir>/scripts/apply_preset.py <target_dir> --preset python-uv --mode adapt
 ```
-This will:
-- Append missing entries to `.gitignore`.
-- Add missing `[tool.ruff]` / `[tool.pytest.ini_options]` / `[dependency-groups]` sections to `pyproject.toml` without overwriting existing sections.
-- Create `AGENTS.md`, `.pre-commit-config.yaml`, `.github/workflows/ci.yml`, and `scripts/check_no_comments.py` only if absent (ask the user before overwriting if any already exist).
+
+### Step 4: Verify & Report Baseline
+After applying, run:
+```bash
+uv sync --dev
+uv run ruff check . && uv run ruff format --check . && uv run python scripts/check_no_comments.py && uv run ty check && uv run pytest
+```
+In `--mode adapt`, report any pre-existing lint, type, or comment issues without auto-rewriting user code, and offer to fix them on a cleanup branch.

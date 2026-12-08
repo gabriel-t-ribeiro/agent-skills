@@ -17,12 +17,15 @@ When the user asks *"use matt skills"* or *"what skill should I use now?"*, quic
 
 | Current Situation | Call Now | Call Next | Also Useful |
 | :--- | :--- | :--- | :--- |
-| **New idea / unclear design / unfamiliar APIs** | `research` (verify APIs/docs) | `grill-with-docs` (interview + `GLOSSARY.md` + `docs/adr/`) | `domain-modeling` |
-| **Design is clear, need a formal plan** | `to-spec` (synthesize into spec) | `to-tickets` (vertical-slice tickets) | `repo-preset` (if Python setup is missing) |
-| **Tickets exist, ready to code** | `implement-spec` or `implement` | `diagnosing-bugs` (if anything breaks) | `improve-codebase-architecture` (if modules feel tangled) |
-| **Dense/messy existing codebase** | `improve-codebase-architecture` | `domain-modeling` or `to-tickets` | `diagnosing-bugs` |
+| **New project / repo setup** | `setup-matt-pocock-skills` (issue tracker + agent docs) | `repo-preset` (Python `uv` + Ruff + `ty` + `pytest`) | `codebase-design` |
+| **New idea / unclear design / unfamiliar APIs** | `research` (verify APIs/docs) | `grill-with-docs` (interview + `GLOSSARY.md` + `docs/adr/`) | `domain-modeling`, `prototype` |
+| **Design is clear, need a formal plan** | `to-spec` (synthesize into spec) | `to-tickets` (vertical-slice tickets) | `codebase-design` (deep modules) |
+| **Tickets exist, ready to code** | `implement-spec` or `implement` | `code-review` (Standards vs. Spec) | `diagnosing-bugs`, `prototype` |
+| **Ready to open a PR / merge** | `code-review` (since base branch/commit) | `pr` (PR description template) | `retro` (capture session lessons) |
+| **Dense/messy existing codebase** | `improve-codebase-architecture` | `codebase-design` or `domain-modeling` | `to-tickets` |
 | **Bug, crash, or performance regression** | `diagnosing-bugs` | `implement` (to apply the fix) | `teach` (to understand the root cause) |
-| **Want to learn a concept, codebase, or tool** | `teach` | `concept-explainer` (for deeper Socratic breakdown) | `handoff` (when switching chats) |
+| **Finished a milestone / want to reflect** | `retro` (review what worked & what didn't) | `to-tickets` (follow-up cleanup) | `handoff` (when switching chats) |
+| **Want to learn or an explanation didn't land** | `teach` (or `wait-what` to re-pitch clearly) | `concept-explainer` (for deeper Socratic breakdown) | `handoff` (when switching chats) |
 | **Writing up results / plots / LaTeX** | `scientific-writing` | `great-graphs` or `scientific-figure-designer` | `consensus-claim-checker` |
 
 ---

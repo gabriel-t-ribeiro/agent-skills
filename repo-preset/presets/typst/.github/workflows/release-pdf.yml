@@ -1,0 +1,24 @@
+name: Release PDF
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Croscore fonts (Arimo)
+        run: sudo apt-get update && sudo apt-get install -y fonts-croscore
+      - uses: typst-community/setup-typst@v4
+      - name: Compile PDF
+        run: make build
+      - name: Attach PDF to Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: output/*.pdf

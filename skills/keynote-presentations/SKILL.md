@@ -57,7 +57,7 @@ ls -lT "<path>/<deck>.key"
 
 ```bash
 osascript -e 'tell application "Keynote" to export (document "<deck>.key") to POSIX file "<dir>/deck.pdf" as PDF'
-swift ~/.gemini/config/skills/keynote-presentations/scripts/render_pdf_to_png.swift <dir>/deck.pdf <dir>
+swift <skill-dir>/scripts/render_pdf_to_png.swift <dir>/deck.pdf <dir>
 ```
 `pdftoppm` and LibreOffice are not installed on this Mac; the Swift script renders each page to `slide-NN.png`. Then open the PNGs of the changed slides.
 

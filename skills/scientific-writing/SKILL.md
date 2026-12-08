@@ -7,8 +7,12 @@ description: Enforces Minimum Viable Complexity (MVC), epistemic calibration, st
 
 ## 1. Activation Scenarios
 Trigger this skill whenever drafting, revising, proofreading, compiling, or reviewing:
-- Scientific articles, journal manuscripts, conference papers, or dissertations (`.tex`, Markdown, or Word).
-- Compiling LaTeX manuscripts to PDF, diagnosing `.log` build errors, or purging auxiliary files (`.aux`, `.log`, `.fls`, `.synctex.gz`).
+- Scientific articles, journal manuscripts, conference papers, or dissertations (`.typ`, `.tex`, Markdown, or Word).
+- Compiling Typst/LaTeX manuscripts to PDF, diagnosing build errors, or purging LaTeX auxiliary files (`.aux`, `.log`, `.fls`, `.synctex.gz`).
+
+### Format Selection Rule
+- **Solo work (just you) & open reports:** Default to **Typst** (`.typ`).
+- **Collaborative work (with colleagues/group) or when a venue/course requires `.tex`:** Use **LaTeX** (`.tex`).
 
 ---
 
@@ -72,12 +76,12 @@ Calibrate every claim against its empirical evidence:
 ## 6. Math, Notation & Units
 
 1. **Upright Descriptive Subscripts vs. Italic Indices:**
-   - Any subscript that **characterizes or labels** a variable with a word or abbreviation must be **upright (non-italic)** using `\text{...}` (e.g., $\alpha_{\text{eff}, y}$, $T_{\text{onset}}$, $q_{\text{in}}$, $h_{\text{max}}$).
+   - Any subscript that **characterizes or labels** a variable with a word or abbreviation must be **upright (non-italic)**: `\text{...}` in LaTeX (e.g., $\alpha_{\text{eff}, y}$, $T_{\text{onset}}$) or quoted text in Typst (e.g., `$alpha_("eff", y)$`, `$h_"min"$`).
    - Keep mathematical **index or coordinate variables** italic (e.g., $y$, $i$, $j$, $t$).
 2. **Equations are Grammatical Continuations:**
    - Punctuate every equation as part of the sentence (`,` if followed by *"where $x$ represents..."*, `.` if ending the sentence).
 3. **Purposeful Equation Numbering:**
-   - Number an equation (`\begin{equation}`) **only** if cross-referenced later via `\autoref{eq:...}`. Keep one-off or intermediate steps unnumbered (`\begin{equation*}` or `\[ ... \]`).
+   - Number an equation **only** if cross-referenced later (`\begin{equation}` + `\autoref{eq:...}` in LaTeX; `<eq:...>` + `@eq:...` in Typst). Keep one-off or intermediate steps unnumbered.
 4. **Define Every Symbol & Ground Every Index:**
    - Immediately after any equation, define **all** variables, constants, subscripts, and indices, and ground matrix/tensor dimensions in plain physical nouns.
 5. **Zero Code Identifiers in Prose:**
@@ -87,19 +91,25 @@ Calibrate every claim against its empirical evidence:
 
 ---
 
-## 7. LaTeX Formatting & Automated Build Pipeline
+## 7. Typst & LaTeX Formatting & Build Pipeline
 
-1. **Cross-References:** Always use `\autoref{fig:...}`, `\autoref{tab:...}`, `\autoref{sec:...}`, `\autoref{eq:...}` (never `Fig.~\ref{...}` or `Eq.~\eqref{...}`).
-2. **Subfigures:** Use fixed spacing (`\hspace{...}`) rather than `\hfill` when centering subfigures.
+1. **Cross-References:**
+   - **Typst:** Use `@fig:...`, `@tab:...`, `@sec:...`, `@eq:...` and `#cite(<key>, form: "prose")`.
+   - **LaTeX:** Always use `\autoref{fig:...}`, `\autoref{tab:...}`, `\autoref{sec:...}`, `\autoref{eq:...}` (never `Fig.~\ref{...}` or `Eq.~\eqref{...}`).
+2. **Subfigures:**
+   - **Typst:** Use `#grid(columns: ...)` with explicit `gutter`.
+   - **LaTeX:** Use fixed spacing (`\hspace{...}`) rather than `\hfill` when centering subfigures.
 3. **Figures Cross-Reference:** Defer Matplotlib/schematic layout rules (zero-overlap clearances, ISO/ASME side-pull leader lines, font sizes) to **`scientific-figure-designer`**.
 4. **Build, Lint & PDF Delivery (`scripts/build_paper.py` + `writecheck`):**
-   - After every `.tex` edit, run `writecheck "<file.tex>" --mode style` (auto-detecting language) to resolve `HIGH` issues and prose `LONG_SENTENCE` findings, then compile the PDF and purge auxiliary files by default:
-   ```bash
-   python3 ~/.gemini/config/skills/scientific-writing/scripts/build_paper.py path/to/main.tex
-   ```
+   - For `.tex` files, run `writecheck "<file.tex>" --mode style` before compiling. For `.typ` files, compile to PDF first and run `writecheck "<output.pdf>" --mode style`.
    - Always include a clickable `file://` link to the rendered `.pdf` in chat after compiling.
+   - **Typst build:** `typst compile main.typ output/<name>.pdf` (or `make build`).
+   - **LaTeX build (`scripts/build_paper.py` relative to this skill's install directory):**
+   ```bash
+   python3 <skill-dir>/scripts/build_paper.py path/to/main.tex
+   ```
    - Compiles with `latexmk -pdf -interaction=nonstopmode -synctex=1` (falling back to `pdflatex`), surfaces `.log` errors on failure, and purges `.aux`, `.log`, `.synctex.gz`, `.fdb_latexmk`, `.fls`, `.bbl`, `.blg`, `.out`, `.toc` on success.
-   - Clean-only mode: `python3 ~/.gemini/config/skills/scientific-writing/scripts/build_paper.py path/to/main.tex --clean-only`.
+   - Clean-only mode: `python3 <skill-dir>/scripts/build_paper.py path/to/main.tex --clean-only`.
 
 ---
 
