@@ -21,6 +21,9 @@ Trigger this skill whenever drafting, revising, proofreading, compiling, or revi
    - Even if a rare or hyper-specialized word exists for an action or concept, **do not use it** if a common, widely understood word conveys the same meaning. Uncommon vocabulary slows the reader down and hurts comprehension.
 3. **Plain motivation.**
    - State the physical motivation, experimental condition, or algorithmic choice directly so reviewers and practitioners can follow the logic without guessing.
+4. **Connected narrative flow.**
+   - Connect adjacent sentences and ideas when possible so the text reads as a coherent story rather than disconnected facts.
+   - Use explicit logical transitions (*"since"*, *"therefore"*, *"consequently"*, *"however"*, *"finally"*) to show cause, contrast, and sequence, making the reasoning effortless to follow.
 
 ---
 

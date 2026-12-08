@@ -61,7 +61,16 @@ Zero-token bilingual (`en` / `pt-PT`) analyzer for `.tex`, `.pdf`, `.md`, `.docx
 
 ### Workflow When Checking a Document
 1. Run `"$VENV/writecheck" "<target>"` (pass `--lang pt` or `--lang en` if known).
-2. Summarize overall Flesch Reading Ease, Flesch-Kincaid Grade Level, hardest sentences, ADPE style findings, PT-BR/AI-ism hits, and spelling flags.
+2. **Interpret, don't just dump numbers.** Translate raw metrics into plain-English meaning, engineering benchmarks, and concrete next actions:
+   - **Flesch Reading Ease (0–100, higher = easier):**
+     - Engineering / scientific target: **25–45** (dense technical prose is naturally lower than general news, but `< 20` signals a wall of text).
+     - Explain *why* it is low: driven either by long sentences (**ASL** > 25–28 words/sentence) or heavy polysyllabic/nominalized phrasing.
+   - **ASL (Average Sentence Length):** Target **15–22 words/sentence** (≤ 25 is acceptable; > 28 means sentences are overloaded with nested clauses and should be split).
+   - **FKGL (Flesch-Kincaid Grade Level):** Approximate years of education needed to read it on first pass. Engineering reports typically land around **12–16**; **> 16** means a reader has to re-read sentences to parse them.
+   - **Before/After & Metric Formatting:** Start with a 1-sentence practical takeaway, then present a compact table (`Metric | Value (or Before -> After) | Target | Plain-English Meaning`) or short `— Meaning: ...` per line. Never just echo `writecheck`'s bracketed tags (`[OK]`, `[natural variation]`, `[dense technical]`); always translate what the number means for the reader.
+   - **Grade-level indices (`FKGL`, `ARI`, `Coleman-Liau`):** Keep all three, and briefly explain what each measures—`FKGL` (syllables/word + sentence length), `ARI` (characters/word + sentence length; useful for technical terms), `Coleman-Liau` (characters/100 words; ignores syllables).
+   - **Stylometry (only if shown):** Briefly translate them too—e.g. `Lexical Density 84.7%` -> *"Very noun/term-heavy; normal for specs, tiring in prose"*, `Sentence Length CV 0.318` -> *"Good mix of short and long sentences"*, `Adjacent Overlap 53.8%` -> *"Sentences link well to each other"*.
+   - **Actionable Next Step:** Point to the 1–3 worst sections or hardest sentences and state *what* to do (e.g., *"Split the 38-word sentence in Section 2 into two"*, *"Replace PT-BR/AI-ism hits"*).
 3. If the user asks to fix issues, apply edits while preserving technical meaning and PT-PT terminology, then re-run `writecheck` to verify.
 
 ---
