@@ -60,7 +60,10 @@ Zero-token bilingual (`en` / `pt-PT`) analyzer for `.tex`, `.pdf`, `.md`, `.docx
 - `--min-ease X` / `--max-grade Y` / `--fail-on-issues` — Non-zero exit gates for CI/verification
 
 ### Workflow When Checking a Document
-1. Run `"$VENV/writecheck" "<target>"` (pass `--lang pt` or `--lang en` if known).
+1. **Choose the right mode:**
+   - During iterative `.tex` editing, run `"$VENV/writecheck" "<target>" --mode style` as a fast post-edit lint gate.
+   - For full-section or final reviews, run `"$VENV/writecheck" "<target>"` (full readability + style + spelling).
+   - **Triage note for LaTeX:** Ignore `LONG_SENTENCE` hits inside `\preencher{...}` / TODO placeholders and `PT_BARE_SMALL_NUMERAL` false positives on standard polymer/norm codes (e.g., `PA6`, `ISO 20457`).
 2. **Interpret, don't just dump numbers.** Translate raw metrics into plain-English meaning, engineering benchmarks, and concrete next actions:
    - **Flesch Reading Ease (0–100, higher = easier):**
      - Engineering / scientific target: **25–45** (dense technical prose is naturally lower than general news, but `< 20` signals a wall of text).

@@ -21,9 +21,9 @@ Trigger this skill whenever drafting, revising, proofreading, compiling, or revi
    - Even if a rare or hyper-specialized word exists for an action or concept, **do not use it** if a common, widely understood word conveys the same meaning. Uncommon vocabulary slows the reader down and hurts comprehension.
 3. **Plain motivation.**
    - State the physical motivation, experimental condition, or algorithmic choice directly so reviewers and practitioners can follow the logic without guessing.
-4. **Connected narrative flow.**
-   - Connect adjacent sentences and ideas when possible so the text reads as a coherent story rather than disconnected facts.
-   - Use explicit logical transitions (*"since"*, *"therefore"*, *"consequently"*, *"however"*, *"finally"*) to show cause, contrast, and sequence, making the reasoning effortless to follow.
+4. **Connected narrative flow & sentence rhythm:**
+   - Target $\le 30$ words per sentence in prose; split overloaded or chained clauses into two sentences linked by explicit transitions (*"Therefore,"*, *"However,"*, *"In turn,"*, *"Finally,"*).
+   - State the physical mechanism and simulation/boundary assumptions *before* citing raw dimensions, tolerances, or metrics so the reasoning is effortless to follow.
 
 ---
 
@@ -33,6 +33,7 @@ Calibrate every claim against its empirical evidence:
 - **Limited samples / preliminary tests:** Mandate scientific hedging (*"preliminary observations suggest"*, *"these early results tentatively indicate"*, *"should be interpreted with caution"*). State the physical or experimental constraint (small dataset, sensor noise, optical blur) as the probable cause before drawing a conclusion.
 - **Comprehensive benchmarks / physical laws:** Use confident active voice (*"we demonstrate"*, *"this eliminates"*).
 - **Defensive peer-review posture:** Never overclaim generality beyond the tested regime. Frame performance drops through physical and data-distribution mechanics rather than vague black-box failures.
+- **Inline claim verification:** Flag any empirical, material-behavior, or literature claim not directly observed in simulation outputs or primary project data during drafting—never leave an unbacked assertion. Back it first against existing local references (e.g., Zotero via `zotero-note-extractor`), falling back to `consensus-claim-checker` only when no local source covers it.
 
 ---
 
@@ -59,8 +60,9 @@ Calibrate every claim against its empirical evidence:
    - **No undefined terms in titles:** Never use an acronym or non-standard concept word in a section, subsection, or figure/table title unless it has already been defined in the preceding text.
 2. **Active Voice for Original Contributions:**
    - Make novel work unmistakable: use *"we propose"*, *"we implement"*, *"we design"*, *"For X, we do A; for Y, we do B"* rather than ambiguous passive phrasing that sounds like a citation.
-3. **No M-Dashes for Punctuation:**
+3. **No M-Dashes or Markdown Leaks in LaTeX:**
    - Never use m-dashes (`---` or `--`) for punctuation. Use commas, parentheses, or split sentences. (Hyphens in compound words and en-dashes in numeric ranges like `10--20` are permitted.)
+   - Never leave Markdown syntax (`**...**`, `*...*`) in `.tex` files, and avoid bolding material names or acronyms in running prose.
 4. **Language Standard:**
    - **US English** by default.
    - When a deliverable explicitly requires Portuguese, maintain strict **PT-PT** technical terminology and avoid PT-BR/English calques (`rastreio` not `rastreamento`, `resolvendo` not `solucionando`, `desempenho` not `performance`, `previstas` not `preditas`, `maquinagem` not `usinagem`, `arrefecimento` not `resfriamento`, `varrimento` not `varredura`).
@@ -90,10 +92,12 @@ Calibrate every claim against its empirical evidence:
 1. **Cross-References:** Always use `\autoref{fig:...}`, `\autoref{tab:...}`, `\autoref{sec:...}`, `\autoref{eq:...}` (never `Fig.~\ref{...}` or `Eq.~\eqref{...}`).
 2. **Subfigures:** Use fixed spacing (`\hspace{...}`) rather than `\hfill` when centering subfigures.
 3. **Figures Cross-Reference:** Defer Matplotlib/schematic layout rules (zero-overlap clearances, ISO/ASME side-pull leader lines, font sizes) to **`scientific-figure-designer`**.
-4. **Build & Clutter Purge (`scripts/build_paper.py`):**
+4. **Build, Lint & PDF Delivery (`scripts/build_paper.py` + `writecheck`):**
+   - After every `.tex` edit, run `writecheck "<file.tex>" --mode style` (auto-detecting language) to resolve `HIGH` issues and prose `LONG_SENTENCE` findings, then compile the PDF and purge auxiliary files by default:
    ```bash
    python3 ~/.gemini/config/skills/scientific-writing/scripts/build_paper.py path/to/main.tex
    ```
+   - Always include a clickable `file://` link to the rendered `.pdf` in chat after compiling.
    - Compiles with `latexmk -pdf -interaction=nonstopmode -synctex=1` (falling back to `pdflatex`), surfaces `.log` errors on failure, and purges `.aux`, `.log`, `.synctex.gz`, `.fdb_latexmk`, `.fls`, `.bbl`, `.blg`, `.out`, `.toc` on success.
    - Clean-only mode: `python3 ~/.gemini/config/skills/scientific-writing/scripts/build_paper.py path/to/main.tex --clean-only`.
 
