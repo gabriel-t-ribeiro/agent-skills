@@ -77,6 +77,13 @@ def merge_pyproject(src: Path, dst: Path, dry_run: bool) -> None:
     }
     added = [_extract_toml_section(src_text, h, sections) for h in sections if not present[h] and h in src_text]
 
+    if "dependency-groups" in parsed:
+        dev_deps = [d for d in parsed["dependency-groups"].get("dev", []) if isinstance(d, str)]
+        names = {re.split(r"[^A-Za-z0-9._-]", d, maxsplit=1)[0].lower() for d in dev_deps}
+        lacking = [name for name in ("ty", "pre-commit") if name not in names]
+        if lacking:
+            print(f"Warning: {dst} dev group lacks {', '.join(lacking)}; run: uv add --dev {' '.join(lacking)}")
+
     if added:
         print(f"{'[DRY-RUN] Would update' if dry_run else 'Updated'} {dst} (+{len(added)} sections)")
         if not dry_run:
@@ -207,6 +214,10 @@ def apply_preset(
 
     for rel in rel_files:
         copy_if_absent(preset_dir / rel, target / rel, dry_run)
+
+    hooks = target / ".pre-commit-config.yaml"
+    if hooks.exists() and "ty check" not in hooks.read_text(encoding="utf-8"):
+        print(f"Warning: {hooks} has no ty check; add the pre-push ty hook from the preset")
     return 0
 
 

@@ -9,6 +9,7 @@
 - **Strict Ruff:** All code must pass `uv run ruff check .` and `uv run ruff format --check .`.
 - **Type checking:** All code must pass `uv run ty check`.
 - **Tests:** All tests must pass `uv run pytest`.
+- **Before every push that changes Python:** Run the Ruff and `ty` checks above, plus `uv run pytest` when behavior changed. If any fails, fix it before pushing.
 
 ## Git Workflow
 - Work on feature branches and open a Pull Request to `main`; do not commit directly to `main` for feature work.

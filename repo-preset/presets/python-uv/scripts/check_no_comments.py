@@ -21,10 +21,12 @@ def check_file(path: Path) -> list[tuple[int, str]]:
 
 
 def main(argv: list[str]) -> int:
-    targets = [Path(arg) for arg in argv[1:]] if len(argv) > 1 else sorted(Path(".").rglob("*.py"))
+    targets = [Path(arg) for arg in argv[1:]] if len(argv) > 1 else sorted(Path().rglob("*.py"))
     failed = False
     for path in targets:
-        if not path.is_file() or any(part in {".venv", ".git", "__pycache__"} for part in path.parts):
+        if not path.is_file() or any(
+            part in {".venv", ".git", "__pycache__"} for part in path.parts
+        ):
             continue
         for line_no, comment in check_file(path):
             sys.stderr.write(f"{path}:{line_no}: disallowed comment: {comment}\n")

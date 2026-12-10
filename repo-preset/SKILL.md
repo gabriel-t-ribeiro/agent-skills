@@ -14,7 +14,7 @@ description: Initializes new repositories from presets (or GitHub templates) and
   - `uv` + `requires-python = ">=3.12"`
   - Strict Ruff (`E, W, F, I, UP, B, SIM, C4, ERA, PIE, RET, RUF, PT, ARG, N, PL, PTH, T20`)
   - Hard no-comments gate (`scripts/check_no_comments.py` allowing only `# noqa`, `# type: ignore`, `# pragma:`)
-  - `ty` type checker + `pytest`
+  - `ty` type checker + `pytest`; `ty` runs automatically before every push (pre-push hook) and in CI
   - `.gitignore`, `.pre-commit-config.yaml`, `.github/workflows/ci.yml` (when GitHub remote is present), `AGENTS.md`
 
 ---
@@ -51,6 +51,7 @@ python3 <skill-dir>/scripts/apply_preset.py <target_dir> --preset python-uv --mo
 After applying, run:
 ```bash
 uv sync --dev
+uv run pre-commit install
 uv run ruff check . && uv run ruff format --check . && uv run python scripts/check_no_comments.py && uv run ty check && uv run pytest
 ```
-In `--mode adapt`, report any pre-existing lint, type, or comment issues without auto-rewriting user code, and offer to fix them on a cleanup branch.
+`pre-commit install` activates the pre-push `ty` check; it needs a git repo and must be run once per clone. In `--mode adapt`, act on any `Warning:` about a missing `ty` check, and report any pre-existing lint, type, or comment issues without auto-rewriting user code, and offer to fix them on a cleanup branch.
