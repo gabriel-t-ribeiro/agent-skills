@@ -41,6 +41,7 @@ Calibrate every claim against its empirical evidence:
 - **Limited samples / preliminary tests:** Mandate scientific hedging (*"preliminary observations suggest"*, *"these early results tentatively indicate"*, *"should be interpreted with caution"*). State the physical or experimental constraint (small dataset, sensor noise, optical blur) as the probable cause before drawing a conclusion.
 - **Comprehensive benchmarks / physical laws:** Use confident active voice (*"we demonstrate"*, *"this eliminates"*).
 - **Defensive peer-review posture:** Never overclaim generality beyond the tested regime. Frame performance drops through physical and data-distribution mechanics rather than vague black-box failures.
+- **Standalone manuscript:** Never refer to the current manuscript as *"Paper 1"* or cite unpublished/unwritten future papers.
 - **Inline claim verification:** Flag any empirical, material-behavior, or literature claim not directly observed in simulation outputs or primary project data during drafting—never leave an unbacked assertion. Back it first against existing local references (e.g., Zotero via `zotero-note-extractor`), falling back to `consensus-claim-checker` only when no local source covers it.
 
 ---
@@ -68,6 +69,7 @@ Calibrate every claim against its empirical evidence:
 2. **Define Acronyms & Non-Standard Terms (Never Undefined in Titles):**
    - Define every acronym and non-standard concept term on its first appearance in the prose (e.g., *"reinforcement learning (RL)"*), and **use the acronym consistently thereafter** (e.g., *"RL"* everywhere after, never reverting to the full phrase).
    - **No undefined terms in titles:** Never use an acronym or non-standard concept word in a section, subsection, or figure/table title unless it has already been defined in the preceding text.
+   - **Plain definitions:** Define non-obvious methods and tests in one plain sentence on first mention.
 3. **Active Voice for Original Contributions:**
    - Make novel work unmistakable: use *"we propose"*, *"we implement"*, *"we design"*, *"For X, we do A; for Y, we do B"* rather than ambiguous passive phrasing that sounds like a citation.
 4. **Prose Punctuation, Lists & Markdown Leaks:**
@@ -102,7 +104,7 @@ Calibrate every claim against its empirical evidence:
 3. **Purposeful Equation Numbering:**
    - Number an equation **only** if cross-referenced later (`\begin{equation}` + `\autoref{eq:...}` in LaTeX; `<eq:...>` + `@eq:...` in Typst). Keep one-off or intermediate steps unnumbered.
 4. **Define Every Symbol & Ground Every Index:**
-   - Immediately after any equation, define **all** variables, constants, subscripts, and indices, and ground matrix/tensor dimensions in plain physical nouns.
+   - Immediately after any equation, define **all** variables, constants, subscripts, and indices, and ground matrix/tensor dimensions in plain physical nouns. Explicitly define indicator/binary variables (e.g., $\tau \in \{0, 1\}$).
 5. **Zero Code Identifiers in Prose:**
    - Never leak raw script names, file extensions, or code variables (`raw_var_name`, `data_output.csv`) into formal prose.
 6. **Physical SI Units:**
@@ -123,7 +125,10 @@ Calibrate every claim against its empirical evidence:
 2. **Subfigures:**
    - **Typst:** Use `#grid(columns: ...)` with explicit `gutter`.
    - **LaTeX:** Use fixed spacing (`\hspace{...}`) rather than `\hfill` when centering subfigures.
-3. **Figures Cross-Reference:** Defer Matplotlib/schematic layout rules (zero-overlap clearances, ISO/ASME side-pull leader lines, font sizes) to **`great-graphs`**.
+3. **Figures, Captions & Float Placement:**
+   - Defer Matplotlib/schematic layout rules (zero-overlap clearances, ISO/ASME side-pull leader lines, font sizes) to **`great-graphs`**.
+   - **Captions:** Describe what the figure or table shows, and put the takeaway in the body text.
+   - **Float placement (LaTeX):** Insert `\FloatBarrier` (`placeins` package) before Discussion and Conclusion so figures stay in their Results section.
 4. **Build, Lint & PDF Delivery (`scripts/build_paper.py` + `writecheck`):**
    - For `.tex` files, run `writecheck "<file.tex>" --mode style` before compiling. For `.typ` files, compile to PDF first and run `writecheck "<output.pdf>" --mode style`.
    - Always include a clickable `file://` link to the rendered `.pdf` in chat after compiling.
@@ -146,6 +151,7 @@ Apply this structure by default across papers, theses, and technical reports. **
    - Avoid question-mark or sensationalist titles in formal deliverables (save catchy titles for conference talks).
 2. **Abstract:**
    - Follow the strict progression: General context $\to$ Problem $\to$ Proposed solution $\to$ Methodology $\to$ Validation/Case study $\to$ Results $\to$ Concluding sentence.
+   - The concluding sentence must deliver a clear conclusion/premise verdict (plain takeaway), not just raw numbers.
    - **No future work** in the abstract.
 3. **Introduction:**
    - Progress from general background $\to$ specific theme $\to$ **Global vs. Specific Problem** (solve the specific problem as a contribution to the global one) $\to$ **Critical State of the Art** (explicitly state what prior work did *and did NOT* do to expose the gap; use comparison tables with author-chosen columns) $\to$ Research question, novelty, limitations, and reading guide.
@@ -158,5 +164,7 @@ Apply this structure by default across papers, theses, and technical reports. **
    - Prefer **figures/charts over long tables** (move secondary tables to Appendix or Supplementary Material).
    - Pair a small validation benchmark with a full showcase example.
 6. **Conclusions & Citations:**
+   - Give a practical, regime-specific breakdown rather than a generic wrap-up.
    - Omit Future Work by default (follow venue/course rules for Future Work and AI/author disclosures).
    - Verify every DOI and citation against primary sources (`consensus-claim-checker`); never trust unverified LLM BibTeX.
+   - **BibTeX hygiene:** Protect acronyms with `{...}` and include DOIs/URLs in BibTeX entries.
