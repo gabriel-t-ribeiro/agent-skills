@@ -83,9 +83,20 @@ Calibrate every claim against its empirical evidence:
 
 ## 6. Math, Notation & Units
 
-1. **Upright Descriptive Subscripts vs. Italic Indices:**
-   - Any subscript that **characterizes or labels** a variable with a word or abbreviation must be **upright (non-italic)**: `\text{...}` in LaTeX (e.g., $\alpha_{\text{eff}, y}$, $T_{\text{onset}}$) or quoted text in Typst (e.g., `$alpha_("eff", y)$`, `$h_"min"$`).
-   - Keep mathematical **index or coordinate variables** italic (e.g., $y$, $i$, $j$, $t$).
+1. **Upright Labels & Numbers vs. Italic Indices (ISO 80000):**
+   - **Check every subscript and superscript label** when drafting or reviewing, in equations, prose, tables, captions, and figures. Decide by what it means, not how it looks:
+
+     | Subscript or superscript is | Style | LaTeX | Typst |
+     | :--- | :--- | :--- | :--- |
+     | A word or abbreviation (*eff*, *max*, *onset*) | Upright | `$Q_{\mathrm{eff}}$` | `$Q_"eff"$` |
+     | A fixed number (*1*, *2*) | Upright | `$Q_{\mathrm{eff},1}$` | `$Q_("eff", 1)$` |
+     | A running index, coordinate, or quantity (*n*, *i*, *y*, *t*) | Italic | `$Q_{\mathrm{eff},n}$` | `$Q_("eff", n)$` |
+
+   - Single letters depend on meaning: upright if the letter abbreviates a word (`$T_{\mathrm{g}}$`, glass transition), italic if it stands for a quantity (`$c_p$`, at constant pressure $p$).
+   - Separate combined subscripts with a comma. In LaTeX use `\mathrm{...}`, because `\text{...}` turns italic inside italic text. Digits are already upright, so they need no wrapper.
+   - **Superscripts follow the same rule:** upright labels (`$Q^{\mathrm{eff}}$`), transpose (`$A^{\mathrm{T}}$`), and numeric powers (`$Q^2$`), but italic variable powers (`$Q^n$`).
+   - **Prefer the subscript for labels**, so they are not read as powers. A superscript label is fine when the subscript already holds indices (`$Q_{i,j}^{\mathrm{eff}}$`) or the source or field writes it that way. Keep one form per symbol throughout the document.
+   - In review, flag bare words (`$Q_{eff}$`, `$Q^{eff}$`) and wrapped indices (`$Q_{\mathrm{eff},\mathrm{n}}$`). For a superscript label with a free subscript, only suggest moving it.
 2. **Equations are Grammatical Continuations:**
    - Punctuate every equation as part of the sentence (`,` if followed by *"where $x$ represents..."*, `.` if ending the sentence).
 3. **Purposeful Equation Numbering:**
