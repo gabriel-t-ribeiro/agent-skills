@@ -10,7 +10,7 @@ Instead of copy-pasting prompts across projects, `./install.sh` installs every s
 
 ### Research, Writing & Publishing
 - **`scientific-writing`** — Minimum Viable Complexity (MVC) prose, epistemic calibration, 1:1 nomenclature (zero synonyms), upright descriptive subscripts, LaTeX invariants (`\autoref`, subfigure spacing), and automated `latexmk` PDF build + clutter purge.
-- **`scientific-figure-designer`** — Publication-grade Matplotlib plots and vector schematics following MIT AeroAstro figure-design principles and ISO/ASME dimensioning standards.
+- **`great-graphs`** — Publication-grade plots, tables and vector schematics in a Welch Labs-inspired house look, black for screens and white for papers, following MIT AeroAstro figure-design principles and ISO/ASME dimensioning standards.
 - **`consensus-claim-checker`** — Verifies scientific claims against Consensus literature and extracts exact BibTeX citations.
 - **`paper-speed-reading`** — Triages and coaches 3-pass critical reading of research papers.
 - **`zotero-note-extractor`** — Extracts PDF highlights, comments, and annotations directly from local Zotero 7 SQLite databases.

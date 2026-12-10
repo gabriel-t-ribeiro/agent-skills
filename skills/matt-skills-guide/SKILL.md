@@ -26,7 +26,7 @@ When the user asks *"use matt skills"* or *"what skill should I use now?"*, quic
 | **Bug, crash, or performance regression** | `diagnosing-bugs` | `implement` (to apply the fix) | `teach` (to understand the root cause) |
 | **Finished a milestone / want to reflect** | `retro` (review what worked & what didn't) | `to-tickets` (follow-up cleanup) | `handoff` (when switching chats) |
 | **Want to learn or an explanation didn't land** | `teach` (or `wait-what` to re-pitch clearly) | `concept-explainer` (for deeper Socratic breakdown) | `handoff` (when switching chats) |
-| **Writing up results / plots / LaTeX** | `scientific-writing` | `great-graphs` or `scientific-figure-designer` | `consensus-claim-checker` |
+| **Writing up results / plots / LaTeX** | `scientific-writing` | `great-graphs` | `consensus-claim-checker` |
 
 ---
 

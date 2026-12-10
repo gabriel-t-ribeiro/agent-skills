@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""
+r"""
 Publication-Grade LaTeX Booktabs Table Formatter.
 Features:
 - MIT Course Rule: Use tables for structured exact lookups across categories.
@@ -35,7 +35,7 @@ def generate_booktabs_latex(title, headers, rows, caption="", label="tab:metrics
     return "\n".join(latex_lines)
 
 if __name__ == "__main__":
-    sample_headers = ["Flow Regime", "Re [-]", "Void Fraction", "Velocity [m/s]", "Dice Score [\\%]"]
+    sample_headers = ["Flow Regime", "$\\mathit{Re}$", "Void Fraction", "Velocity / (m/s)", "Dice Score / \\%"]
     sample_rows = [
         ["Dispersed Bubbly", "12,400", "0.08 $\\pm$ 0.01", "1.24 $\\pm$ 0.05", "98.2"],
         ["Slug Specialist", "18,900", "0.42 $\\pm$ 0.03", "2.15 $\\pm$ 0.12", "93.9"],
