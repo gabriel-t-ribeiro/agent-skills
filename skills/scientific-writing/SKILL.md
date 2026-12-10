@@ -1,6 +1,6 @@
 ---
 name: scientific-writing
-description: Enforces Minimum Viable Complexity (MVC), epistemic calibration, strict 1:1 nomenclature (zero synonyms), surgical inline diffs, upright descriptive subscripts, rigorous math/SI-unit formatting, LaTeX invariants (\autoref, subfigure spacing), and automated PDF build/cleanup in scientific articles, technical reports, and dissertations. Use whenever drafting, revising, proofreading, compiling, or reviewing scientific text (LaTeX, Markdown, or Word).
+description: Enforces Minimum Viable Complexity (MVC), connected narrative prose, epistemic calibration, strict 1:1 nomenclature (zero synonyms), surgical inline diffs, upright descriptive subscripts, rigorous math/SI-unit formatting, LaTeX invariants (\autoref, subfigure spacing), and automated PDF build/cleanup in scientific articles, technical reports, and dissertations. Use whenever drafting, revising, proofreading, compiling, or reviewing scientific text (LaTeX, Markdown, or Word).
 ---
 
 # Scientific Writing Skill (MVC + LaTeX Pipeline)
@@ -25,8 +25,12 @@ Trigger this skill whenever drafting, revising, proofreading, compiling, or revi
    - Even if a rare or hyper-specialized word exists for an action or concept, **do not use it** if a common, widely understood word conveys the same meaning. Uncommon vocabulary slows the reader down and hurts comprehension.
 3. **Plain motivation.**
    - State the physical motivation, experimental condition, or algorithmic choice directly so reviewers and practitioners can follow the logic without guessing.
-4. **Connected narrative flow & sentence rhythm:**
-   - Target $\le 30$ words per sentence in prose; split overloaded or chained clauses into two sentences linked by explicit transitions (*"Therefore,"*, *"However,"*, *"In turn,"*, *"Finally,"*).
+4. **Narrative thread:** Each idea creates the need for the next, with nothing announced. The reader is led to understand the work sentence by sentence, even when the subject changes.
+   - **Scope:** body text of reports, papers, and dissertations, in English and PT-PT. It does not cover slides, captions, tables, vault notes, or chat.
+   - **The link comes from the ideas.** A result, limitation, or repeated idea leads on to what follows. Use a connector only for a real contrast, cause, or consequence, and never announce the next step (*"We now analyze the defocus"*).
+   - **New sections** only need their reason to be clear. Do not force a bridge sentence.
+   - **Sentence length** is a guide of about 30 words. A longer sentence is fine if it is clear on first read.
+   - Before drafting or rewriting body text, read [`references/narrative_prose.md`](references/narrative_prose.md) for patterns from published papers and a PT-PT example. Never use the user's own recent reports as a style model.
    - State the physical mechanism and simulation/boundary assumptions *before* citing raw dimensions, tolerances, or metrics so the reasoning is effortless to follow.
 
 ---
@@ -52,6 +56,8 @@ Calibrate every claim against its empirical evidence:
 3. **Two-Step `.tex` Workflow:**
    - **Step 1 (Review):** Output clean prose, inline diffs, and rendered KaTeX in chat.
    - **Step 2 (Commit):** Write raw `.tex` to files (`write_file` / `edit_file`) only when explicitly instructed (e.g., *"add this to main.tex"*).
+4. **Story First (New Sections Only):** Before drafting a new section, show its story in chat as 3 to 6 short lines, one idea each, so the user can correct the reasoning before any prose exists.
+5. **Reverse Outline (New or Heavily Rewritten Sections):** After drafting, reduce each paragraph to one line and check that each leads to the next. Fix breaks in your own draft. In text the user wrote, only point them out.
 
 ---
 
@@ -62,12 +68,14 @@ Calibrate every claim against its empirical evidence:
 2. **Define Acronyms & Non-Standard Terms (Never Undefined in Titles):**
    - Define every acronym and non-standard concept term on its first appearance in the prose (e.g., *"reinforcement learning (RL)"*), and **use the acronym consistently thereafter** (e.g., *"RL"* everywhere after, never reverting to the full phrase).
    - **No undefined terms in titles:** Never use an acronym or non-standard concept word in a section, subsection, or figure/table title unless it has already been defined in the preceding text.
-2. **Active Voice for Original Contributions:**
+3. **Active Voice for Original Contributions:**
    - Make novel work unmistakable: use *"we propose"*, *"we implement"*, *"we design"*, *"For X, we do A; for Y, we do B"* rather than ambiguous passive phrasing that sounds like a citation.
-3. **No M-Dashes or Markdown Leaks in LaTeX:**
-   - Never use m-dashes (`---` or `--`) for punctuation. Use commas, parentheses, or split sentences. (Hyphens in compound words and en-dashes in numeric ranges like `10--20` are permitted.)
+4. **Prose Punctuation, Lists & Markdown Leaks:**
+   - **No dashes or semicolons in prose.** Use commas or parentheses, or rewrite so the words carry the link between the ideas. Do not just replace every semicolon with a full stop. Hyphens inside words (*state-of-the-art*, *verificou-se*) and numeric ranges like `10--20` stay.
+   - **Colons** only before an equation or a list.
+   - **Lists are uncommon.** They take space and read as informal, so use one only when separating the items clearly improves understanding. This is a judgement, not a ban. Compare three or more items over several attributes in a table, and keep any list a required template asks for.
    - Never leave Markdown syntax (`**...**`, `*...*`) in `.tex` files, and avoid bolding material names or acronyms in running prose.
-4. **Language Standard:**
+5. **Language Standard:**
    - **US English** by default.
    - When a deliverable explicitly requires Portuguese, maintain strict **PT-PT** technical terminology and avoid PT-BR/English calques (`rastreio` not `rastreamento`, `resolvendo` not `solucionando`, `desempenho` not `performance`, `previstas` not `preditas`, `maquinagem` not `usinagem`, `arrefecimento` not `resfriamento`, `varrimento` not `varredura`).
 
