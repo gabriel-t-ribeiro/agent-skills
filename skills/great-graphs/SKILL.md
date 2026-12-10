@@ -1,190 +1,90 @@
 ---
 name: great-graphs
-description: Generate publication-grade, minimalist scientific visualizations (2D plots, 3D surfaces, heatmaps, multi-panel figures, and vector fields), defaulting to clean light mode for papers/reports with on-demand dark mode for web/presentations.
+description: Design and generate publication-grade scientific visuals in a Welch Labs-inspired house look. Use when creating, improving, restyling or reviewing a plot, chart, 3D surface, heatmap, vector field, table or schematic, for papers, reports, dissertations, slides, posters or quick data exploration.
 ---
 
-# Great Graphs: Minimalist Scientific Visualizations
+# Great Graphs
 
-## Overview
-This skill enforces a clean, high-clarity scientific visual aesthetic. It strips away visual clutter (unnecessary borders, heavy gridlines, cramped legends) in favor of direct data labeling, perceptual color gradients, crisp geometric typography, and generous whitespace.
+Every visual uses the **house look**, the Welch Labs style: violet-to-teal-to-yellow color mapping, a thin warm-gray frame and grid, short labels in bold capitals, and one curved-arrow callout. It is black on screen and **white in any academic PDF**. `scripts/great_graphs_style.py` is the single source for its colors, fonts and sizes.
 
-**Default Mode:** **Light Mode** (optimized for academic papers, LaTeX reports, and print).  
-**Optional Mode:** **Dark Mode** (activated when the user explicitly asks for dark mode, web display, or slides).
+## Workflow
 
----
+1. **Route the request.**
+   - **Exploration** ("plot this", "let me see"): draw immediately and add one sentence on why you chose that chart.
+   - **Deliverable** (paper, report, dissertation, slide, poster): first settle the one-sentence takeaway, the audience and the medium. Take them from the conversation; ask about what is missing in one short round, and challenge the format there if a table or schematic would serve better. For a new figure or a figure review, read [`references/mit_figure_design_summary.md`](references/mit_figure_design_summary.md).
+2. **Choose the format** from the table below.
+3. **Draw it** in the house look, starting from the closest template in `scripts/`.
+4. **Check the rendered image**: open the file and confirm that nothing overlaps or is clipped, that every series is readable in grayscale, that axes carry units, and that the takeaway is visible within seconds.
+5. **Deliver.** Export PNG at 300 dpi plus SVG with editable text, both with `bbox_inches="tight"` (PDF for LaTeX). A deliverable also gets a standalone caption (takeaway, sample size $n$, conditions, meaning of the error bands) and alt text.
 
-## Core Visual Principles
+## Choose the Format
 
-1. **Minimalist Framing ("Data-Ink" Maximization)**
-   - **2D Plots:** Remove top and right spines (`ax.spines['top'].set_visible(False)`, `ax.spines['right'].set_visible(False)`). Keep bottom and left spines thin (`0.8pt`) and subtle.
-   - **3D Surfaces & Loss Landscapes:** Remove gray background panes (`xaxis.pane.fill = False`) and heavy bounding boxes. Use faint, ultra-thin coordinate grids (`alpha=0.15`) or floating axis arrows.
-   - **Gridlines:** Off by default. If needed for reading exact values, use subtle dashed lines (`linestyle='--'`, `alpha=0.25`, `linewidth=0.6`) behind the data (`zorder=0`).
+| What you have | Format | Instead of |
+| :--- | :--- | :--- |
+| Up to 3 isolated numbers | A sentence | A chart |
+| Exact values to look up | Three-line table: `toprule`, `midrule`, `bottomrule`, horizontal rules only | A boxed grid |
+| Hardware, specimens, optical frames | Photograph with scale bar and annotations | A drawing |
+| Mechanism, architecture, pipeline | Vector schematic | Text in a table |
+| Distribution of samples | Histogram, box or violin plot with the raw points | Bar chart of mean ± SD, which hides skew, outliers and two-peak data |
+| Continuous trend | Line plot with proportional x spacing | Bars |
+| Correlation | Scatter plot; join points only where a function or sequence connects them | Joined points |
+| Parts of a whole | Horizontal normalized bar | Pie chart |
 
-2. **Direct Labeling Over Legends**
-   - Avoid traditional boxed legends whenever possible.
-   - Place clean, color-matched text labels directly at the end of curves, next to clusters, or pointing to key features with thin leader lines (`annotate`).
-   - If a legend is strictly necessary (e.g., >6 overlapping series), make it frameless (`frameon=False`).
+Plot the raw data before any summary statistic: different datasets can share the same mean, SD and correlation.
 
-3. **Typography, Units & Sizing**
-   - **Font Family:** Clean geometric or humanist sans-serif (`Inter`, `Helvetica Neue`, `Arial`, or `DejaVu Sans`) paired with LaTeX math rendering (`usetex=False` with `mathtext.fontset = 'stixsans'` or `'cm'` for crisp inline equations).
-   - **Hierarchy:**
-     - **Title:** Left-aligned (not centered), bold, `13–14pt`, with an optional lighter-weight subtitle (`10pt`) explaining the takeaway.
-     - **Axis Labels:** `10–11pt`, regular/medium weight, with physical SI units in square brackets (e.g., `Velocity [m/s]`, `Time [s]`).
-     - **Tick Labels:** `9pt`, muted contrast so they don't compete with data lines.
-   - **Paper Column Widths:** Use `figsize=(3.5, 2.5)` for single-column journal figures and `figsize=(7.0, 3.8)` for full-width/two-column figures.
-
-4. **Export Standards**
-   - Default to high-resolution **PNG (`300 dpi`, `bbox_inches='tight'`)** and **SVG** (editable vector graphics with `svg.fonttype = 'none'` so text remains editable in Illustrator/Inkscape/Figma).
-
----
-
-## Color Palettes
-
-### 1. Light Mode (Default — Papers & Reports)
-Designed for white paper (`#FFFFFF`) with high contrast and grayscale print safety:
-- **Background:** `#FFFFFF` (Pure White)
-- **Primary Ink (Text/Titles):** `#111827` (Deep Charcoal)
-- **Secondary Ink (Spines/Ticks/Subtitles):** `#4B5563` (Slate Gray)
-- **Gridlines (if used):** `#E5E7EB` (Soft Gray)
-- **Categorical Sequence (Colorblind-Safe, High-Contrast):**
-  1. `#0F766E` (Deep Teal — primary highlight)
-  2. `#D97706` (Warm Amber/Ochre — secondary comparison)
-  3. `#2563EB` (Royal Blue)
-  4. `#DC2626` (Crimson Alert/Baseline)
-  5. `#7C3AED` (Deep Violet)
-  6. `#6B7280` (Neutral Gray — background/reference curves)
-- **Continuous / 3D / Heatmap Colormap:** `viridis` or `cividis` (perceptually uniform, dark purple/teal to bright yellow).
-
-### 2. Dark Mode (On Request — Web & Presentations)
-Designed for OLED/dark screens (`#000000` or `#0B0F19`) with glowing perceptual contrast:
-- **Background:** `#000000` (Pure Black) or `#0B0F19` (Deep Obsidian)
-- **Primary Ink (Text/Titles):** `#F9FAFB` (Crisp Off-White)
-- **Secondary Ink (Spines/Ticks):** `#9CA3AF` (Cool Silver)
-- **Gridlines (if used):** `#1F2937` (Subtle Dark Slate)
-- **Categorical Sequence:**
-  1. `#2DD4BF` (Electric Teal/Cyan)
-  2. `#FBBF24` (Luminous Gold/Yellow)
-  3. `#60A5FA` (Sky Blue)
-  4. `#F87171` (Coral Red)
-  5. `#C084FC` (Soft Violet)
-  6. `#6B7280` (Muted Slate — reference curves)
-- **Continuous / 3D / Heatmap Colormap:** `plasma`, `inferno`, or `viridis`.
-
----
-
-## Chart-Type Specific Guidelines
-
-- **2D Line, Training Curves & Error Bands:**
-  - Use `linewidth=2.0` to `2.5` for primary curves and `1.2` with `alpha=0.35` for noisy raw data behind a smoothed trendline.
-  - Render confidence intervals / standard deviations with `ax.fill_between(..., alpha=0.18, linewidth=0)` rather than noisy error bars.
-  - Highlight critical thresholds (e.g., convergence points, phase transitions) with a single vertical dashed line and a concise text callout.
-- **Multi-Panel Subplots:**
-  - Use `layout="constrained"` and share redundant axes (`sharex=True` / `sharey=True`) to avoid repeated tick labels.
-  - Label panels cleanly in the top-left of each axes with bold lowercase letters: `(a)`, `(b)`, `(c)`.
-- **Bar & Comparison Plots:**
-  - Prefer horizontal bars (`barh`) for long category names, sorted by value.
-  - Place exact numeric values directly at the end of bars and hide the redundant numeric axis spine/ticks.
-- **3D Surfaces & Loss Landscapes:**
-  - Use `plot_surface` with `cmap='viridis'` (light) or `'plasma'` (dark), `antialiased=True`, `rcount=100, ccount=100` for smooth shading.
-  - Project subtle contour lines onto the bottom $z$-plane (`ax.contour(..., zdir='z', offset=z_min)`) to ground the 3D shape visually.
-  - Keep camera elevation around `elev=25` to `32` and azimuth `azim=-55` to `-45` for clear depth perception.
-- **Heatmaps & Matrices:**
-  - Remove cell borders unless the matrix is small ($< 15 \times 15$).
-  - Use a slim, borderless colorbar (`shrink=0.8`, `aspect=25`, `outline.set_visible(False)`).
-- **Vector Fields & Phase Portraits:**
-  - Use `streamplot` with line width or color mapped to vector magnitude (`linewidth` or `color=speed`), avoiding dense, overlapping arrowheads.
-
----
-
-## Reference Implementation Template (Python / Matplotlib)
-
-Whenever generating Python plotting scripts, apply this reusable configuration function:
+## The House Look
 
 ```python
-import matplotlib.pyplot as plt
+from great_graphs_style import (
+    apply_great_graph_style, callout, direct_label, line_family, mesh_surface,
+    ramp_colors, round_corners, slim_colorbar,
+)
 
-
-def apply_great_graph_style(mode="light"):
-    """Applies minimalist scientific visualization styling."""
-    is_dark = mode.lower() == "dark"
-
-    bg_color = "#000000" if is_dark else "#FFFFFF"
-    fg_color = "#F9FAFB" if is_dark else "#111827"
-    muted_color = "#9CA3AF" if is_dark else "#4B5563"
-    grid_color = "#1F2937" if is_dark else "#E5E7EB"
-
-    palette = (
-        ["#2DD4BF", "#FBBF24", "#60A5FA", "#F87171", "#C084FC", "#6B7280"]
-        if is_dark
-        else ["#0F766E", "#D97706", "#2563EB", "#DC2626", "#7C3AED", "#6B7280"]
-    )
-
-    plt.rcParams.update({
-        "figure.facecolor": bg_color,
-        "axes.facecolor": bg_color,
-        "savefig.facecolor": bg_color,
-        "axes.edgecolor": muted_color,
-        "axes.linewidth": 0.8,
-        "axes.spines.top": False,
-        "axes.spines.right": False,
-        "axes.prop_cycle": plt.cycler(color=palette),
-        "font.family": "sans-serif",
-        "font.sans-serif": ["Inter", "Helvetica Neue", "Arial", "DejaVu Sans"],
-        "mathtext.fontset": "stixsans",
-        "text.color": fg_color,
-        "axes.labelcolor": fg_color,
-        "axes.labelsize": 10.5,
-        "axes.titlesize": 13,
-        "axes.titleweight": "bold",
-        "axes.titlelocation": "left",
-        "axes.titlepad": 14,
-        "xtick.color": muted_color,
-        "ytick.color": muted_color,
-        "xtick.labelsize": 9,
-        "ytick.labelsize": 9,
-        "xtick.major.size": 3.5,
-        "ytick.major.size": 3.5,
-        "xtick.major.width": 0.8,
-        "ytick.major.width": 0.8,
-        "axes.grid": False,
-        "grid.color": grid_color,
-        "grid.linestyle": "--",
-        "grid.linewidth": 0.6,
-        "legend.frameon": False,
-        "legend.fontsize": 9.5,
-        "svg.fonttype": "none",
-        "figure.dpi": 150,
-        "savefig.dpi": 300,
-    })
-
-    return {
-        "bg": bg_color,
-        "fg": fg_color,
-        "muted": muted_color,
-        "palette": palette,
-        "cmap": "plasma" if is_dark else "viridis",
-    }
-
-
-def direct_label(ax, x, y, text, color, offset=(6, 0), fontsize=9.5, weight="medium"):
-    """Places a clean direct label at the end of a curve instead of using a legend."""
-    ax.annotate(
-        text,
-        xy=(x, y),
-        xytext=offset,
-        textcoords="offset points",
-        color=color,
-        fontsize=fontsize,
-        fontweight=weight,
-        va="center",
-        ha="left",
-    )
+style = apply_great_graph_style(medium="paper")
 ```
 
----
+When the plotting script lives in another project, copy `great_graphs_style.py` next to it so the figure can be rebuilt there.
 
-## Workflow Checklist Before Outputting Any Graph
-1. **Check Mode:** Use `mode="light"` unless the user explicitly requested dark mode.
-2. **De-clutter:** Confirm top/right spines are hidden (2D) or gray panes are removed (3D).
-3. **Label Directly:** Replace legend boxes with `direct_label()` calls wherever curve endpoints have breathing room.
-4. **Export Cleanly:** Always include `bbox_inches="tight"` when saving to `.png` or `.svg` so direct labels are never clipped.
+- **Mode:** set by the medium: `paper` is white, `slide` and `poster` are black. Override with `mode="light"` or `mode="dark"`.
+- **Contrast:** the value that matters most contrasts most with the background: bright yellow on black, dark blue on white, with yellow fading into the paper. `style["ramp"]` (lines, points) and `style["sparse"]` (mostly empty matrices) flip by themselves.
+- **Reds:** `style["accent"]` marks the one path, slice or point to follow (red on white, magenta on black). `apply_great_graph_style(..., ramp="warm")` turns the whole map plum, red and yellow. The default is the purple, blue and yellow map. Use both in one figure only when each stands for something different, such as training and test.
+- **Color:** let color carry a value wherever one exists. An ordered family of curves (depth, load, time step) uses `ramp_colors(style, n)`; surfaces and full heatmaps use `style["cmap"]`, violet for low and yellow for high; unordered categories use `style["palette"]` in order; diverging data uses `RdBu_r`.
+- **Second channel:** pair each color with its own line style or marker, so the figure survives grayscale and color blindness.
+- **Frame:** all four spines and a thin solid grid in warm gray, behind the data. Categorical axes have no gridlines of their own.
+- **Corners:** rounded on bars, boxes and table-like matrix cells: `round_corners(ax.barh(names, values), style["radius"])`. Histograms, stacked bars and continuous heatmaps stay square, because their pieces touch.
+- **Labels:** `direct_label()` at the end of each curve or beside each cluster. With more than 6 overlapping series, use a frameless legend, or `line_family()` when they are ordered.
+- **Axis labels:** bold and warm gray; plain words in capitals (`TRAINING STEPS`), symbols and units in their normal case.
+- **Callout:** `callout(ax, text, xy, xytext, style)` on the one feature the reader must notice.
+- **Title:** usually none, because the callout or caption carries the takeaway. A slide that needs one gets a bold left-aligned title.
+- **Units:** after a slash, without brackets: `Velocity / (m/s)`, `Time / s`. A dimensionless quantity gets its name alone. Quantities are italic, units and descriptive subscripts upright: `$u_{\mathrm{b}}$`.
+
+| Medium | Call | Typical size / in |
+| :--- | :--- | :--- |
+| Paper, one column | `medium="paper"` | `figsize=(3.5, 2.5)` |
+| Paper, full width | `medium="paper"` | `figsize=(7.0, 3.8)` |
+| Slide | `medium="slide"` | `figsize=(10, 6)` |
+| Poster | `medium="poster"` | `figsize=(10, 6)` |
+
+## Per-Chart Rules
+
+- **Lines and error bands:** show the raw noisy data itself, at about 0.4 of the normal line width. Smooth curves use the normal width, with uncertainty as `fill_between(..., alpha=0.18, linewidth=0)`.
+- **Many lines (7 or more, ordered):** `line_family()`: color is the order, curves fade slightly with distance from the last one (`fade=0.35`), and the last one leads in `style["focus"]`. `slim_colorbar()` replaces the legend, and one callout names the curve to read. Unordered curves stay gray, with only the one that matters in `style["focus"]`.
+- **Multi-panel:** `layout="constrained"`, shared axes, and bold `(a)`, `(b)`, `(c)` at the top left.
+- **Bars:** horizontal for long names, sorted by value, with the number at the end of each bar and the numeric axis hidden.
+- **3D surfaces:** `mesh_surface()`: color by height, fine white wire mesh, soft lighting, no axes or panes. Camera `elev` 35 to 45, `azim` -45. When readers need values, add a slim colorbar.
+- **Layers and activations:** boxes in space, one per layer, each wireframed in warm gray and filled with its strongest real activations, starting from the input image. Export these as PNG or PDF; the tiles are too many for SVG.
+- **Matrices side by side:** a tight grid of small panels on one shared color scale, with thin warm-gray frames.
+- **Heatmaps:** cell borders only below 15 × 15. Slim colorbar: `shrink=0.8`, `aspect=25`, no outline.
+- **Vector fields:** `streamplot` with color or line width mapped to magnitude.
+- **Schematics:** rounded blocks, with gaps between blocks of at least 30% of block width. Dimensions use dotted extension lines and a double-headed arrow; where the space is narrow, pull the dimension line out to the side and put the label there (ISO/ASME side-pull leader).
+
+## Templates (`scripts/`)
+
+- `generate_timeline_plot.py`: ordered family of raw curves with a callout
+- `generate_line_family.py`: a hundred ordered curves, readable at a glance
+- `generate_surface_plot.py`: 3D landscape under a wire mesh, with one slice marked
+- `generate_layer_stack.py`: network as boxes filled with activations
+- `generate_activation_grid.py`: grid of matrices on one scale
+- `generate_distribution_plot.py`: box plot with raw points
+- `generate_schematic_vector.py`: pipeline schematic with a dimension
+- `generate_booktabs_table.py`: LaTeX three-line table

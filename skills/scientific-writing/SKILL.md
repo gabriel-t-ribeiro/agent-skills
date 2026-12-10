@@ -123,7 +123,7 @@ Calibrate every claim against its empirical evidence:
 2. **Subfigures:**
    - **Typst:** Use `#grid(columns: ...)` with explicit `gutter`.
    - **LaTeX:** Use fixed spacing (`\hspace{...}`) rather than `\hfill` when centering subfigures.
-3. **Figures Cross-Reference:** Defer Matplotlib/schematic layout rules (zero-overlap clearances, ISO/ASME side-pull leader lines, font sizes) to **`scientific-figure-designer`**.
+3. **Figures Cross-Reference:** Defer Matplotlib/schematic layout rules (zero-overlap clearances, ISO/ASME side-pull leader lines, font sizes) to **`great-graphs`**.
 4. **Build, Lint & PDF Delivery (`scripts/build_paper.py` + `writecheck`):**
    - For `.tex` files, run `writecheck "<file.tex>" --mode style` before compiling. For `.typ` files, compile to PDF first and run `writecheck "<output.pdf>" --mode style`.
    - Always include a clickable `file://` link to the rendered `.pdf` in chat after compiling.
