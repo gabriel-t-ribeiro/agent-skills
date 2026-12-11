@@ -30,3 +30,6 @@
    - Before writing or reviewing equations, units, numbers, axes, or table headers, read [`iso_80000.md`](iso_80000.md). It also has the LaTeX preamble.
    - Vectors and matrices are bold italic, tensors are sans-serif bold italic, and their indexed components are plain italic.
    - Constants (e, i, π), operators, and the differential d are upright. Dimensionless groups such as *Re* are one italic symbol.
+8. **Single-Source-of-Truth Values:**
+   - Define repeated, experimental, or simulation numerical values (metrics, sample sizes, dimensions, tolerances) once in a dedicated values file (`values.typ` with `#let` in Typst; `config/values.tex` with `\newcommand` in LaTeX) and reference them everywhere (abstract, prose, tables, captions, conclusions).
+   - Never hardcode key numbers in multiple places; when a value changes, update only the values file.
