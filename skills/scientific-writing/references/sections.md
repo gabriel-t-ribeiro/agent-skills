@@ -10,7 +10,7 @@ Apply this structure by default across papers, theses, and technical reports. **
    - Progress from general background $\to$ specific theme $\to$ **Global vs. Specific Problem** (solve the specific problem as a contribution to the global one) $\to$ **Critical State of the Art** (explicitly state what prior work did *and did NOT* do to expose the gap; use comparison tables with author-chosen columns) $\to$ Research question, novelty, limitations, and reading guide.
    - **Zero equations in the Introduction:** Use prose, conceptual schematics, and summary tables only; save equations for Methodology.
 4. **Methodology:**
-   - Write for experts (skip basic textbook derivations).
+   - **Write for experts (skip concepts from previous years' textbooks):** In scientific papers, assume the reader already knows established concepts from university and advanced textbooks written years ago. Do not re-explain them; explain only **uncommon concepts, problem-specific adaptations, and what differs in our approach** so an expert can reproduce what we did.
    - Keep formulations general and **agnostic to the specific case study, material, or dataset**.
 5. **Results, Implementation & Validation:**
    - Place case-study data collection, pipeline specifics, and experimental setup in *Results* (or *Implementation and Case Study*).
