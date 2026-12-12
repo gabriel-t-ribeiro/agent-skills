@@ -32,6 +32,8 @@ Trigger this skill whenever drafting, revising, proofreading, compiling, or revi
    - **Sentence length** is a guide of about 30 words. A longer sentence is fine if it is clear on first read.
    - Before drafting or rewriting body text, read [`references/narrative_prose.md`](references/narrative_prose.md) for patterns from published papers and a PT-PT example. Never use the user's own recent reports as a style model.
    - State the physical mechanism and simulation/boundary assumptions *before* citing raw dimensions, tolerances, or metrics so the reasoning is effortless to follow.
+5. **Introduce every figure and table in the prose before it appears:**
+   - Never drop a figure or table into the document to introduce itself. Reference it explicitly in the preceding body text (e.g., `\autoref{fig:...}`, `@fig:...`, or *"Figure 1 shows..."* in Markdown/Word) and state why it is there before the visual appears.
 
 ---
 

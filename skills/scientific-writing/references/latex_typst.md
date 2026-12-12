@@ -10,6 +10,7 @@
    - **LaTeX:** Use fixed spacing (`\hspace{...}`) rather than `\hfill` when centering subfigures.
 3. **Figures, Captions & Float Placement:**
    - Defer Matplotlib/schematic layout rules (zero-overlap clearances, ISO/ASME side-pull leader lines, font sizes) to **`great-graphs`**.
+   - **Introduce before placing:** Every figure and table must be referenced in the preceding body text (`\autoref{...}` / `@...`) before the float appears; never let a float introduce itself.
    - **Captions:** Describe what the figure or table shows, and put the takeaway in the body text.
    - **Float placement (LaTeX):** Insert `\FloatBarrier` (`placeins` package) before Discussion and Conclusion so figures stay in their Results section.
 4. **Build, Lint & PDF Delivery (`scripts/build_paper.py` + `writecheck`):**
