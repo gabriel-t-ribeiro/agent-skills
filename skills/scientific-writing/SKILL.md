@@ -72,6 +72,7 @@ Calibrate every claim against its empirical evidence:
    - Define every acronym and non-standard concept term on its first appearance in the prose (e.g., *"reinforcement learning (RL)"*), and **use the acronym consistently thereafter** (e.g., *"RL"* everywhere after, never reverting to the full phrase).
    - **No undefined terms in titles:** Never use an acronym or non-standard concept word in a section, subsection, or figure/table title unless it has already been defined in the preceding text.
    - **Plain definitions:** Define non-obvious methods and tests in one plain sentence on first mention.
+   - **Bridging analogies for narrow domain terms:** When a precise technical term (e.g., *array-shape bugs*, *CLI wrapper failures*) may feel opaque to broader readers, pair it **once** with a short, hedged parenthetical analogy to a widely understood concept: *"<canonical term> (informally analogous to <familiar concept>)"*. Keep strict 1:1 nomenclature (state the canonical term first and use only that term afterward), always hedge the mapping (*informally analogous to*, *conceptually similar to*, *acting here as*), keep it to 3–8 words, and use it sparingly (at most one or two per subsection).
 3. **Active Voice for Original Contributions:**
    - Make novel work unmistakable: use *"we propose"*, *"we implement"*, *"we design"*, *"For X, we do A; for Y, we do B"* rather than ambiguous passive phrasing that sounds like a citation.
 4. **Prose Punctuation, Lists & Markdown Leaks:**
