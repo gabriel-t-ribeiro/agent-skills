@@ -1,0 +1,59 @@
+---
+name: notebooklm-claim-checker
+description: >-
+  Verifies and critiques scientific or engineering claims in reports, papers, and drafts against your curated PDFs and notes in Google NotebookLM (https://notebooklm.google.com) via the browser subagent. Prompts you to add missing PDFs if a relevant source is not in the notebook, extracts inline citation chips and exact source passages, and resolves BibTeX via local Zotero or scholar-kit when needed. Trigger whenever the user asks to "check claims in NotebookLM", "verify against my NotebookLM", or "fact-check this section with NotebookLM".
+---
+
+# NotebookLM Scientific Claim Checker
+
+## Overview
+
+Verifies technical and scientific claims in a report or article section strictly against your curated sources in **Google NotebookLM** (`https://notebooklm.google.com`) via the `browser` subagent.
+
+- **For Articles / Paper Reviews:** Presents the claim-by-claim verdict, missing nuances/overstatements, and exact cited source passages in chat first, then waits for user approval before editing any files.
+- **For Reports (`.tex` / lab or CAE reports):** Applies nuance fixes, resolves any needed `BibTeX` entries from the cited source titles/DOIs via `zotero-note-extractor` or `scholar-kit`'s `web_lookup.py`, inserts `\cite{...}`, and compiles the PDF via `scientific-writing`'s `build_paper.py`.
+
+## Dependencies
+
+- **`browser` subagent** (`Model: "flash"` by default): Navigates to `https://notebooklm.google.com`, opens the target notebook, checks the **Sources** list, queries NotebookLM, and inspects inline citation chips.
+- **`zotero-note-extractor` / `scholar-kit` (`web_lookup.py`)** (optional): Resolves exact `BibTeX` entries from cited source titles/DOIs when `.bib` additions are needed.
+- **`scientific-writing` (`build_paper.py`)** (optional): Compiles `.tex` documents and purges auxiliary files.
+
+## Workflow
+
+### 1. Extract Core Claims from the Target Text
+- Read the target section (`.tex` or `.md`).
+- Group the scientific, physical, or methodological claims into **1 to 4 focused claim groups** (do not run a separate query for every single sentence).
+
+### 2. Delegate Verification to the `browser` Subagent
+Invoke the `browser` subagent (`Model: "flash"`) with a prompt instructing it to:
+
+1. **Open the target notebook:**
+   - Navigate to the provided NotebookLM URL, or to `https://notebooklm.google.com` and open the named notebook.
+   - **Authentication check:** If redirected to Google sign-in (`accounts.google.com`), **pause immediately** and return `BLOCKED / AUTH_REQUIRED`. Ask the user to sign in inside the browser pane, then resume the **same** subagent `conversationId` via `send_message`.
+   - If no notebook was specified and multiple notebooks exist, pause and ask the user which notebook to use.
+2. **Check for missing PDFs / sources:**
+   - Inspect the notebook's **Sources** panel before or during verification.
+   - If the relevant PDF/paper for a claim is **not** in the notebook (or NotebookLM reports that the current sources do not cover the claim), **pause immediately** and prompt the user to upload/add the missing PDF to the notebook.
+   - Once the user confirms the PDF has been added, resume the **same** subagent `conversationId` via `send_message` to re-run the check.
+3. **Verify each claim group strictly against the uploaded sources:**
+   - Ask NotebookLM to evaluate each claim group using only the notebook's sources and cite exact passages.
+   - For each claim group, record:
+     - **Verdict:** *Supported*, *Supported with Nuance*, or *Unsupported / Contradicted by Sources*.
+     - **Exact source chips:** Click/inspect the inline citation chips (`[1]`, `[2]`, ...) to capture the **source title** and **quoted passage**.
+     - **Missing nuances or overstatements** (e.g., missing physical effects, boundary conditions, or validity bounds).
+
+### 3. Apply Results Based on Document Type
+- **If the target is an Article or Paper Review:**
+  - Present the claim-by-claim verdict, flagged overstatements/nuances, and cited source passages in chat. Wait for user approval before editing files.
+- **If the target is a `.tex` Report:**
+  - If new `.bib` entries are needed for cited sources, resolve them from the source title/DOI using `zotero-note-extractor` or `scholar-kit`'s `web_lookup.py` (never guess BibTeX fields).
+  - Edit the `.tex` section to refine overstated claims/nuances and insert `\cite{...}` at the exact claims they support.
+  - Run `scientific-writing`'s `build_paper.py` to compile the PDF and purge auxiliary files.
+  - Present the claim-by-claim summary and applied changes concisely in chat.
+
+## Common Mistakes
+
+1. **Spawning a new browser subagent after login or PDF upload:** Always call `send_message` with the **existing** subagent `conversationId` so it continues in the same authenticated notebook tab.
+2. **Allowing ungrounded answers:** Always instruct NotebookLM to answer strictly from the uploaded sources and flag when a relevant PDF is missing instead of filling gaps from general knowledge.
+3. **Guessing BibTeX fields:** NotebookLM has no BibTeX export modal; always resolve `.bib` entries via `zotero-note-extractor` or `scholar-kit`'s `web_lookup.py` using the cited source title or DOI.
