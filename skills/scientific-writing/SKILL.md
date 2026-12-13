@@ -44,7 +44,7 @@ Calibrate every claim against its empirical evidence:
 - **Comprehensive benchmarks / physical laws:** Use confident active voice (*"we demonstrate"*, *"this eliminates"*).
 - **Defensive peer-review posture:** Never overclaim generality beyond the tested regime. Frame performance drops through physical and data-distribution mechanics rather than vague black-box failures.
 - **Standalone manuscript:** Never refer to the current manuscript as *"Paper 1"* or cite unpublished/unwritten future papers.
-- **Inline claim verification:** Flag any empirical, material-behavior, or literature claim not directly observed in simulation outputs or primary project data during drafting—never leave an unbacked assertion. Back it first against existing local references (e.g., Zotero via `zotero-note-extractor`), falling back to `consensus-claim-checker` only when no local source covers it.
+- **Inline claim verification:** Flag any empirical, material-behavior, or literature claim not directly observed in simulation outputs or primary project data during drafting—never leave an unbacked assertion. Back it first against your curated sources (Zotero via `zotero-note-extractor` or your curated PDFs via `notebooklm-claim-checker`), falling back to `consensus-claim-checker` when public literature search is needed.
 
 ---
 

@@ -10,13 +10,13 @@ description: >-
 
 Verifies technical and scientific claims in a report or article section against peer-reviewed literature using **Consensus** (`https://consensus.app`) via the `browser` subagent, identifies confirmed vs. overstated claims and missing nuances, and extracts ready-to-paste `BibTeX` entries directly from Consensus's **"Cite this finding"** modal.
 
-- **For Reports (`.tex` / lab or CAE reports):** Immediately applies nuance fixes and adds **1–2 lean, high-impact citations** to `.bib` and `.tex`, then compiles the PDF via `latex-paper-builder`.
+- **For Reports (`.typ` / `.tex` lab or CAE reports):** Immediately applies nuance fixes and adds **1–2 lean, high-impact citations** to `.bib` and `.typ` (`@key` / `#cite(...)`) or `.tex` (`\cite{...}`), then compiles the PDF via `scientific-writing` (`typst compile` or `build_paper.py`).
 - **For Articles / Paper Reviews:** Presents the structured claim-by-claim critique and citations in chat first and waits for user approval before editing any files.
 
 ## Dependencies
 
 - **`browser` subagent** (Model `"flash"` by default): Navigates to `https://consensus.app`, runs focused claim searches, reads the Pro synthesis and paper cards, and extracts `BibTeX` citations from the UI.
-- **`latex-paper-builder`**: Compiles `.tex` documents via `build_paper.py`, enforces `\autoref`, `siunitx`, and zero-synonym rules, and cleans auxiliary build files (`.aux`, `.log`, `.fls`).
+- **`scientific-writing`**: Compiles `.typ` (`typst compile`) or `.tex` (`build_paper.py`) documents, enforces cross-reference, `siunitx`, and zero-synonym rules, and cleans LaTeX auxiliary build files (`.aux`, `.log`, `.fls`).
 
 ## Quick Start
 
@@ -28,7 +28,7 @@ Typical prompts that trigger this skill:
 ## Workflow
 
 ### 1. Extract Core Claims from the Target Text
-- Read the target section (`.tex` or `.md`).
+- Read the target section (`.typ`, `.tex`, or `.md`).
 - Group the scientific, physical, or methodological claims into **1 to 4 focused claim groups** (do not run a separate query for every single sentence).
 
 ### 2. Delegate Verification & BibTeX Extraction to the `browser` Subagent
@@ -49,10 +49,10 @@ Typical prompts that trigger this skill:
 ### 3. Apply Results Based on Document Type
 - **If the target is an Article or Paper Review:**
   - Present the claim-by-claim verdict, any flagged overstatements/nuances, and the extracted citations in chat. Wait for user approval before editing files.
-- **If the target is a Report (e.g., university `.tex` report):**
+- **If the target is a Report (e.g., university `.typ` or `.tex` report):**
   - Append the 1–2 extracted BibTeX entries to the `.bib` file (adjusting the citation key if needed to match project conventions, e.g., `AuthorYearKeyword`).
-  - Edit the `.tex` section to refine any overstated claims/nuances and insert `\cite{...}` at the exact claims they support.
-  - Run `latex-paper-builder`'s `build_paper.py` to compile the PDF and purge auxiliary files.
+  - Edit the `.typ` or `.tex` section to refine any overstated claims/nuances and insert `@key` / `#cite(...)` (Typst) or `\cite{...}` (LaTeX) at the exact claims they support.
+  - Compile the PDF via `scientific-writing` (`typst compile` for `.typ`, or `build_paper.py` for `.tex` to purge auxiliary files).
   - Present the claim-by-claim summary and applied changes concisely in chat.
 
 ## Rate Limiting

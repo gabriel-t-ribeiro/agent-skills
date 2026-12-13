@@ -11,25 +11,25 @@ description: >-
 Verifies technical and scientific claims in a report or article section strictly against your curated sources in **Google NotebookLM** (`https://notebooklm.google.com`) via the `browser` subagent.
 
 - **For Articles / Paper Reviews:** Presents the claim-by-claim verdict, missing nuances/overstatements, and exact cited source passages in chat first, then waits for user approval before editing any files.
-- **For Reports (`.tex` / lab or CAE reports):** Applies nuance fixes, resolves any needed `BibTeX` entries from the cited source titles/DOIs via `zotero-note-extractor` or `scholar-kit`'s `web_lookup.py`, inserts `\cite{...}`, and compiles the PDF via `scientific-writing`'s `build_paper.py`.
+- **For Reports (`.typ` / `.tex` lab or CAE reports):** Applies nuance fixes, resolves any needed `BibTeX` entries from the cited source titles/DOIs via `zotero-note-extractor` or `scholar-kit`'s `web_lookup.py`, inserts `@key` / `#cite(...)` (Typst) or `\cite{...}` (LaTeX), and compiles the PDF via `scientific-writing` (`typst compile` or `build_paper.py`).
 
 ## Dependencies
 
 - **`browser` subagent** (`Model: "flash"` by default): Navigates to `https://notebooklm.google.com`, opens the target notebook, checks the **Sources** list, queries NotebookLM, and inspects inline citation chips.
 - **`zotero-note-extractor` / `scholar-kit` (`web_lookup.py`)** (optional): Resolves exact `BibTeX` entries from cited source titles/DOIs when `.bib` additions are needed.
-- **`scientific-writing` (`build_paper.py`)** (optional): Compiles `.tex` documents and purges auxiliary files.
+- **`scientific-writing` (`typst compile` / `build_paper.py`)** (optional): Compiles `.typ` or `.tex` documents and purges LaTeX auxiliary files.
 
 ## Workflow
 
 ### 1. Extract Core Claims from the Target Text
-- Read the target section (`.tex` or `.md`).
+- Read the target section (`.typ`, `.tex`, or `.md`).
 - Group the scientific, physical, or methodological claims into **1 to 4 focused claim groups** (do not run a separate query for every single sentence).
 
 ### 2. Delegate Verification to the `browser` Subagent
 Invoke the `browser` subagent (`Model: "flash"`) with a prompt instructing it to:
 
 1. **Open the target notebook:**
-   - Navigate to the provided NotebookLM URL, or to `https://notebooklm.google.com` and open the named notebook.
+   - Navigate to the provided NotebookLM URL (`https://notebooklm.google.com/...` or `https://notebook.google.com/notebook/...`), or to `https://notebooklm.google.com` and open the named notebook.
    - **Authentication check:** If redirected to Google sign-in (`accounts.google.com`), **pause immediately** and return `BLOCKED / AUTH_REQUIRED`. Ask the user to sign in inside the browser pane, then resume the **same** subagent `conversationId` via `send_message`.
    - If no notebook was specified and multiple notebooks exist, pause and ask the user which notebook to use.
 2. **Check for missing PDFs / sources:**
@@ -46,10 +46,10 @@ Invoke the `browser` subagent (`Model: "flash"`) with a prompt instructing it to
 ### 3. Apply Results Based on Document Type
 - **If the target is an Article or Paper Review:**
   - Present the claim-by-claim verdict, flagged overstatements/nuances, and cited source passages in chat. Wait for user approval before editing files.
-- **If the target is a `.tex` Report:**
+- **If the target is a `.typ` or `.tex` Report:**
   - If new `.bib` entries are needed for cited sources, resolve them from the source title/DOI using `zotero-note-extractor` or `scholar-kit`'s `web_lookup.py` (never guess BibTeX fields).
-  - Edit the `.tex` section to refine overstated claims/nuances and insert `\cite{...}` at the exact claims they support.
-  - Run `scientific-writing`'s `build_paper.py` to compile the PDF and purge auxiliary files.
+  - Edit the `.typ` or `.tex` section to refine overstated claims/nuances and insert `@key` / `#cite(...)` (Typst) or `\cite{...}` (LaTeX) at the exact claims they support.
+  - Compile the PDF via `scientific-writing` (`typst compile` for `.typ`, or `build_paper.py` for `.tex` to purge auxiliary files).
   - Present the claim-by-claim summary and applied changes concisely in chat.
 
 ## Common Mistakes
