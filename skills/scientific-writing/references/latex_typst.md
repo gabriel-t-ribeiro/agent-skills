@@ -15,6 +15,7 @@
    - **Float placement (LaTeX):** Insert `\FloatBarrier` (`placeins` package) before Discussion and Conclusion so figures stay in their Results section.
 4. **Build, Lint & PDF Delivery (`scripts/build_paper.py` + `writecheck`):**
    - For `.tex` files, run `writecheck "<file.tex>" --mode style` before compiling. For `.typ` files, compile to PDF first and run `writecheck "<output.pdf>" --mode style`.
+   - **Output filename:** Use a descriptive PDF filename matching the project or deliverable (e.g., `ppfm_cae_report2.pdf`), never a generic `main.pdf`.
    - Always include a clickable `file://` link to the rendered `.pdf` in chat after compiling.
    - **Typst build:** `typst compile main.typ output/<name>.pdf` (or `make build`).
    - **LaTeX build (`scripts/build_paper.py` relative to this skill's install directory):**
