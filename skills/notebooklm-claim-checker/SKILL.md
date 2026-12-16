@@ -32,10 +32,12 @@ Invoke the `browser` subagent (`Model: "flash"`) with a prompt instructing it to
    - Navigate to the provided NotebookLM URL (`https://notebooklm.google.com/...` or `https://notebook.google.com/notebook/...`), or to `https://notebooklm.google.com` and open the named notebook.
    - **Authentication check:** If redirected to Google sign-in (`accounts.google.com`), **pause immediately** and return `BLOCKED / AUTH_REQUIRED`. Ask the user to sign in inside the browser pane, then resume the **same** subagent `conversationId` via `send_message`.
    - If no notebook was specified and multiple notebooks exist, pause and ask the user which notebook to use.
-2. **Check for missing PDFs / sources:**
+2. **Check for missing PDFs / sources (Drag-and-Drop Staging):**
    - Inspect the notebook's **Sources** panel before or during verification.
-   - If the relevant PDF/paper for a claim is **not** in the notebook (or NotebookLM reports that the current sources do not cover the claim), **pause immediately** and prompt the user to upload/add the missing PDF to the notebook.
-   - Once the user confirms the PDF has been added, resume the **same** subagent `conversationId` via `send_message` to re-run the check.
+   - If any relevant PDF/paper is **not** in the notebook (or NotebookLM reports that the current sources do not cover the claim), **pause immediately**:
+     1. Create a temporary staging folder (e.g., `/tmp/notebooklm_upload/`) and copy all missing PDFs into it.
+     2. Open that folder in Finder (`open /tmp/notebooklm_upload/`) and give the user a clickable `file://` link so they can select all and drag-and-drop them into NotebookLM's *Add sources* dialog in one go.
+     3. Once the user confirms the upload is complete, resume the **same** subagent `conversationId` via `send_message` to re-run the check (and remove `/tmp/notebooklm_upload/` when done).
 3. **Verify each claim group strictly against the uploaded sources:**
    - Ask NotebookLM to evaluate each claim group using only the notebook's sources and cite exact passages.
    - For each claim group, record:
