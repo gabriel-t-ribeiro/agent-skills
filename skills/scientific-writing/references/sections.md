@@ -20,4 +20,5 @@ Apply this structure by default across papers, theses, and technical reports. **
    - Give a practical, regime-specific breakdown rather than a generic wrap-up.
    - Omit Future Work by default (follow venue/course rules for Future Work and AI/author disclosures).
    - Verify every DOI and citation against primary sources (`consensus-claim-checker`); never trust unverified LLM BibTeX.
+   - **Lean citations (skip superseded predecessors):** For general background or superseded methods, cite a newer consolidating source (such as a recent review or PhD thesis) rather than a chain of older predecessor papers you have not read in full. Reserve primary-source citations for specific equations, methods, or datasets you use directly.
    - **BibTeX hygiene:** Protect acronyms with `{...}` and include DOIs/URLs in BibTeX entries.
