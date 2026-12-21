@@ -46,6 +46,10 @@ Calibrate every claim against its empirical evidence:
 - **Defensive peer-review posture:** Never overclaim generality beyond the tested regime. Frame performance drops through physical and data-distribution mechanics rather than vague black-box failures.
 - **Standalone manuscript:** Never refer to the current manuscript as *"Paper 1"* or cite unpublished/unwritten future papers.
 - **Inline claim verification:** Flag any empirical, material-behavior, or literature claim not directly observed in simulation outputs or primary project data during drafting—never leave an unbacked assertion. Back it first against your curated sources (Zotero via `zotero-note-extractor` or your curated PDFs via `notebooklm-claim-checker`), falling back to `consensus-claim-checker` when public literature search is needed.
+- **Reader misdirection & consequence check:** During drafting and review, flag words, metaphors, or ambiguous phrasings that are technically defensible but could pull a reader or evaluator toward the wrong mental model (e.g., *"o condutor pesa mais de 40% do custo"* evoking physical weight instead of cost share, *"capilaridade"* in a transport context, or a literal limitation sentence not explicitly tied to the solution). Only flag genuine misreading risks—never nitpick clear technical terms. For each flagged phrase, report:
+  1. **Phrase in context.**
+  2. **Likely misread / consequence** (what a rushed reviewer might mistakenly assume or doubt).
+  3. **Clearer alternative** using plain, literal wording as a surgical inline diff (`~~old~~ **new**`).
 
 ---
 
