@@ -9,8 +9,37 @@ import tomllib
 from pathlib import Path
 
 PRESETS_DIR = Path(__file__).resolve().parent.parent / "presets"
+PRESET_PARENTS: dict[str, str] = {"python-eng": "python-uv"}
 MARKER_START = "<!-- repo-preset:start -->"
 MARKER_END = "<!-- repo-preset:end -->"
+
+
+def _preset_chain(preset_name: str) -> list[str]:
+    chain: list[str] = []
+    current: str | None = preset_name
+    seen: set[str] = set()
+    while current is not None:
+        if current in seen:
+            msg = f"Cyclic preset inheritance detected: {current}"
+            raise ValueError(msg)
+        seen.add(current)
+        chain.append(current)
+        current = PRESET_PARENTS.get(current)
+    chain.reverse()
+    return chain
+
+
+def _collect_preset_files(chain: list[str]) -> dict[str, Path]:
+    files: dict[str, Path] = {}
+    for name in chain:
+        preset_dir = PRESETS_DIR / name
+        if not preset_dir.is_dir():
+            msg = f"Unknown preset: {name}"
+            raise FileNotFoundError(msg)
+        for item in sorted(preset_dir.rglob("*")):
+            if item.is_file():
+                files[item.relative_to(preset_dir).as_posix()] = item
+    return files
 
 
 def has_github_remote(target: Path) -> bool:
@@ -165,9 +194,11 @@ def apply_preset(
     force: bool,
     ci_mode: str,
 ) -> int:
-    preset_dir = PRESETS_DIR / preset_name
-    if not preset_dir.is_dir():
-        sys.stderr.write(f"Unknown preset: {preset_name}\n")
+    try:
+        chain = _preset_chain(preset_name)
+        preset_files = _collect_preset_files(chain)
+    except (FileNotFoundError, ValueError) as exc:
+        sys.stderr.write(f"{exc}\n")
         return 1
 
     use_github_ci = ci_mode == "github" or (ci_mode == "auto" and (mode == "new" or has_github_remote(target)))
@@ -176,13 +207,10 @@ def apply_preset(
         target.mkdir(parents=True, exist_ok=True)
 
     if mode == "new":
-        for item in sorted(preset_dir.rglob("*")):
-            if not item.is_file():
+        for rel_str, item in sorted(preset_files.items()):
+            if rel_str == ".github/workflows/ci.yml" and not use_github_ci:
                 continue
-            rel = item.relative_to(preset_dir)
-            if rel.as_posix() == ".github/workflows/ci.yml" and not use_github_ci:
-                continue
-            dst = target / rel
+            dst = target / rel_str
             if dst.exists() and dst.stat().st_size > 0 and not force:
                 sys.stderr.write(f"Refusing to overwrite non-empty file {dst} (use --force to override)\n")
                 return 1
@@ -202,18 +230,19 @@ def apply_preset(
         print(f"{'[DRY-RUN] Would initialize' if dry_run else 'Initialized'} {target} with preset '{preset_name}'")
         return 0
 
-    merge_gitignore(preset_dir / ".gitignore", target / ".gitignore", dry_run)
-    merge_pyproject(preset_dir / "pyproject.toml", target / "pyproject.toml", dry_run)
-    merge_agent_instructions(preset_dir / "AGENTS.md", target, dry_run)
+    merge_gitignore(preset_files[".gitignore"], target / ".gitignore", dry_run)
+    merge_pyproject(preset_files["pyproject.toml"], target / "pyproject.toml", dry_run)
+    merge_agent_instructions(preset_files["AGENTS.md"], target, dry_run)
 
-    rel_files = [".pre-commit-config.yaml", "scripts/check_no_comments.py"]
-    if use_github_ci:
+    handled = {".gitignore", "pyproject.toml", "AGENTS.md", ".github/workflows/ci.yml"}
+    rel_files = sorted(rel_str for rel_str in preset_files if rel_str not in handled)
+    if use_github_ci and ".github/workflows/ci.yml" in preset_files:
         rel_files.append(".github/workflows/ci.yml")
-    else:
+    elif not use_github_ci:
         print("Skipped .github/workflows/ci.yml (no GitHub remote detected; pass --ci github to force)")
 
-    for rel in rel_files:
-        copy_if_absent(preset_dir / rel, target / rel, dry_run)
+    for rel_str in rel_files:
+        copy_if_absent(preset_files[rel_str], target / rel_str, dry_run)
 
     hooks = target / ".pre-commit-config.yaml"
     if hooks.exists() and "ty check" not in hooks.read_text(encoding="utf-8"):

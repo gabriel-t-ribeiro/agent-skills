@@ -10,6 +10,15 @@ description: Initializes new repositories from presets (or GitHub templates) and
 - Adapting an existing Python repository to match your preset without overwriting project-specific dependencies or configs.
 
 ## Available Presets
+- `python-eng` (`presets/python-eng/`, inherits `python-uv`):
+  - Everything in `python-uv`, plus AI-maintained mechanical engineering / scientific Python rules in `AGENTS.md`:
+    - Explicit unit suffixes & SI-at-the-boundary
+    - Finiteness (`isfinite`), physical bounds & conservation guards
+    - Single source of truth for constants + exported `results.json` for reports
+    - Run provenance manifest (`scripts/run_meta.py` -> `run_meta.json` with git SHA/dirty flag, input SHA-256 hashes, parameters, units, seed, summary)
+    - Human-readable engineering sanity summary per run
+    - Non-circular validation (independent reference anchor, invariance/monotonicity, convergence)
+  - Helper script: `scripts/run_meta.py` (zero extra dependencies)
 - `python-uv` (`presets/python-uv/`):
   - `uv` + `requires-python = ">=3.12"`
   - Strict Ruff (`E, W, F, I, UP, B, SIM, C4, ERA, PIE, RET, RUF, PT, ARG, N, PL, PTH, T20`)
