@@ -35,6 +35,7 @@ Trigger this skill whenever drafting, revising, proofreading, compiling, or revi
 5. **Introduce every numbered figure, table, and equation in the prose before it appears:**
    - Never drop a figure or table into the document to introduce itself, and leave no orphaned numbered figures, tables, or equations (if an element is never referenced, remove or unnumber it).
    - Cite numbered elements in **strict sequential order** (`Figure 1` before `Figure 2`, `Table 1` before `Table 2`), use capitalized consistent labels (`\autoref{...}`, `@...`, or `Figure~1` / `Table~2` / `Eq.~(3)`), and integrate *what* to notice rather than dumping a bare reference. Place figures and tables after (typically right after) their first mention.
+   - **Annexes / appendices follow the same rule from the main body:** Keep annexes light on prose (figures, tables, datasheets, or derivations only) and introduce every annexed figure, table, or element directly in the main body prose (e.g., *"Annex A (Figure A.1) shows..."*) so no annexed element is left orphaned.
 
 ---
 
