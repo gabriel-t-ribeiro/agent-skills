@@ -15,7 +15,7 @@ Verifies technical and scientific claims in a report or article section against 
 
 ## Dependencies
 
-- **`browser` subagent** (Model `"flash"` by default): Navigates to `https://consensus.app`, runs focused claim searches, reads the Pro synthesis and paper cards, and extracts `BibTeX` citations from the UI.
+- **`browser` subagent** (Model `"flash"` by default): Navigates to `https://consensus.app`, runs focused claim searches at **Standard** effort level (unless the user explicitly asks for another effort level), reads the synthesis and paper cards, and extracts `BibTeX` citations from the UI.
 - **`scientific-writing`**: Compiles `.typ` (`typst compile`) or `.tex` (`build_paper.py`) documents, enforces cross-reference, `siunitx`, and zero-synonym rules, and cleans LaTeX auxiliary build files (`.aux`, `.log`, `.fls`).
 
 ## Quick Start
@@ -29,14 +29,15 @@ Typical prompts that trigger this skill:
 
 ### 1. Extract Core Claims from the Target Text
 - Read the target section (`.typ`, `.tex`, or `.md`).
-- Group the scientific, physical, or methodological claims into **1 to 4 focused claim groups** (do not run a separate query for every single sentence).
+- Group the scientific, physical, or methodological claims into **1 to 2 consolidated claim groups** by default to conserve Consensus usage (split into 3–4 only when claims are genuinely unrelated or the user asks for deeper coverage).
 
 ### 2. Delegate Verification & BibTeX Extraction to the `browser` Subagent
 - Invoke the `browser` subagent (`Model: "flash"`) with a prompt instructing it to:
-  1. Navigate to `https://consensus.app` and run 1–4 focused searches covering the extracted claims.
+  1. Navigate to `https://consensus.app` and run **1–2 consolidated searches** by default (at most 3–4 only when claims are genuinely unrelated or requested) covering the extracted claims.
+     - **Effort Level (`Standard` by default):** Leave or select **Standard** in the **Effort level** dropdown (bottom-right of the search box) unless the user explicitly asks for a different level (e.g., higher effort / deep search).
      - **Open Access & Peer-Reviewed Filter:** When the user requests Open Access and/or peer-reviewed-only citations, enable Consensus's built-in **Open Access** and **Exclude Preprints** filters via the search filter bar (or URL query parameters `?exclude_preprints=true&oa=true`). Verify the unlocked Open Access badge / publisher license on each selected paper card before extracting its BibTeX, avoiding subscription-only journals whenever an Open Access peer-reviewed alternative exists.
   2. **Authentication check:** If Consensus redirects to `https://consensus.app/sign-up/` or asks to log in, **pause immediately** and return `BLOCKED / AUTH_REQUIRED`. Ask the user to sign in inside the browser pane, then resume the **same** subagent conversation ID via `send_message`.
-  3. For each claim group, inspect Consensus's Pro synthesis and cited papers to determine:
+  3. For each claim group, inspect Consensus's synthesis and cited papers to determine:
      - **Verdict:** *Confirmed*, *Confirmed with Nuance*, or *Overstated / Contradicted*.
      - **Missing nuances or overstatements** (e.g., missing physical effects, calibration requirements, or validity bounds).
   4. **Extract 1–2 Lean BibTeX Citations directly from Consensus:**
@@ -57,7 +58,7 @@ Typical prompts that trigger this skill:
 
 ## Rate Limiting
 
-- Consolidate a section's claims into **at most 1–4 Consensus queries** per run to avoid unnecessary browser round-trips and respect interactive Consensus usage limits.
+- Keep query count low: consolidate related claims into **1–2 Consensus queries** by default (only going up to 3–4 when claims span unrelated topics or the user explicitly asks for broader coverage) to conserve Consensus usage and browser round-trips.
 
 ## Common Mistakes
 
