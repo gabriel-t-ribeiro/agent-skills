@@ -1,21 +1,31 @@
 ---
 name: consensus-claim-checker
 description: >-
-  Verifies and critiques scientific or engineering claims in reports, papers, and drafts using Consensus (https://consensus.app), and extracts exact BibTeX citations via Consensus's built-in "Cite paper -> BibTeX" modal. Trigger whenever the user asks to "check claims", "make a scientific claim check", "verify claims on Consensus", "fact-check this section", or back up a report or article section with lean literature references.
+  Verifies and critiques scientific or engineering claims in reports, papers, and drafts using Consensus MCP (default, https://mcp.consensus.app/mcp) with browser fallback (https://consensus.app), and extracts verified BibTeX citations via DOI/CrossRef or Consensus's "Cite paper -> BibTeX" modal. Trigger whenever the user asks to "check claims", "make a scientific claim check", "verify claims on Consensus", "fact-check this section", or back up a report or article section with lean literature references.
 ---
 
 # Consensus Scientific Claim Checker & Lean Citation
 
 ## Overview
 
-Verifies technical and scientific claims in a report or article section against peer-reviewed literature using **Consensus** (`https://consensus.app`) via the `browser` subagent, identifies confirmed vs. overstated claims and missing nuances, and extracts ready-to-paste `BibTeX` entries directly from Consensus's **"Cite this finding"** modal.
+Verifies technical and scientific claims in a report or article section against peer-reviewed literature using **Consensus**, identifies confirmed vs. overstated claims and missing nuances, and extracts verified `BibTeX` entries while keeping token and quota usage low.
 
-- **For Reports (`.typ` / `.tex` lab or CAE reports):** Immediately applies nuance fixes and adds **1–2 lean, high-impact citations** to `.bib` and `.typ` (`@key` / `#cite(...)`) or `.tex` (`\cite{...}`), then compiles the PDF via `scientific-writing` (`typst compile` or `build_paper.py`).
-- **For Articles / Paper Reviews:** Presents the structured claim-by-claim critique and citations in chat first and waits for user approval before editing any files.
+### Default Verification Order
+1. **Prefer NotebookLM First (Conserve Consensus Usage):** Before spending Consensus queries, check whether the claims are already covered by local PDFs (articles, books, slides) or an existing NotebookLM notebook. Whenever sufficient sources exist locally or in NotebookLM, delegate verification to **`notebooklm-claim-checker`** first (where usage limits are much more generous), and reserve Consensus strictly for gaps or claims not backed by curated sources.
+2. **Consensus MCP (Default Primary Path):** Always use the configured `consensus` MCP server (`https://mcp.consensus.app/mcp`) whenever its tools are available—it returns structured paper metadata, DOIs, abstracts, and open-access full-text excerpts in a single call with a fraction of the token usage and zero browser/history cleanup.
+3. **Browser Subagent (Fallback Only):** Use the `browser` subagent on `https://consensus.app` **only** when Consensus MCP is not configured/available, or when the user explicitly requests Consensus's web UI synthesis.
+
+### Deliverable Mode
+- **For Reports (`.typ` / `.tex` lab or CAE reports):** Immediately apply nuance fixes and add **1–2 lean, high-impact citations** to `.bib` and `.typ` (`@key` / `#cite(...)`) or `.tex` (`\cite{...}`), then compile the PDF via `scientific-writing` (`typst compile` or `build_paper.py`).
+- **For Articles / Paper Reviews:** Present the structured claim-by-claim critique and citations in chat first and wait for user approval before editing any files.
 
 ## Dependencies
 
-- **`browser` subagent** (Model `"flash"` by default): Navigates to `https://consensus.app`, runs focused claim searches at **Standard** effort level (unless the user explicitly asks for another effort level), reads the synthesis and paper cards, and extracts `BibTeX` citations from the UI.
+- **Consensus MCP server** (`consensus` in `~/.gemini/config/mcp_config.json`, `https://mcp.consensus.app/mcp` with `Authorization: Bearer <API_KEY>`):
+  - `get_usage` — Free quota check (0 usage spent).
+  - `search` — Primary low-cost lookup (`page_size: 20` default; returns title, authors, year, journal, citations, DOI, abstract, URL, and OA full-text excerpts on paid plans).
+  - `create_thread` / `get_thread` — Use only when multi-step synthesis is explicitly needed; default `effort: "standard"`.
+- **`browser` subagent** (Fallback only, Model `"flash"` by default): Used only when Consensus MCP is unavailable/unconfigured.
 - **`scientific-writing`**: Compiles `.typ` (`typst compile`) or `.tex` (`build_paper.py`) documents, enforces cross-reference, `siunitx`, and zero-synonym rules, and cleans LaTeX auxiliary build files (`.aux`, `.log`, `.fls`).
 
 ## Quick Start
@@ -30,22 +40,34 @@ Typical prompts that trigger this skill:
 ### 1. Extract Core Claims from the Target Text
 - Read the target section (`.typ`, `.tex`, or `.md`).
 - Group the scientific, physical, or methodological claims into **1 to 2 consolidated claim groups** by default to conserve Consensus usage (split into 3–4 only when claims are genuinely unrelated or the user asks for deeper coverage).
+- Confirm local PDFs / NotebookLM do not already cover them; if they do, route to `notebooklm-claim-checker` instead.
 
-### 2. Delegate Verification & BibTeX Extraction to the `browser` Subagent
+### 2A. Primary Path — Consensus MCP
+1. **Check usage (free):** Call `consensus:get_usage` before multi-query checks or when quota may be tight (1 second, 0 quota spent). If `included_usage.percent_used >= 80` or `has_usage_remaining` is `false`, surface the usage note clearly.
+2. **Search (1–2 calls by default):** Call `consensus:search` with `query` and default `page_size: 20` (1 flat call per ≤100 papers).
+   - **Filters:** Leave filters unset unless the user explicitly asks for them (e.g., set `open_access: true` and/or `exclude_preprints: true` only when Open Access / peer-reviewed-only citations are requested).
+   - **Full synthesis (optional):** Use `consensus:create_thread` with `effort: "standard"` (never `"high"`/`"max"` unless explicitly requested) only when a single `search` call cannot answer a complex synthesis question. Poll `get_thread` at the returned `poll_after_seconds`.
+3. **Evaluate each claim group** from the returned abstracts, full-text excerpts, and metadata:
+   - **Verdict:** *Confirmed*, *Confirmed with Nuance*, or *Overstated / Contradicted*.
+   - **Missing nuances or overstatements** (e.g., missing physical effects, calibration requirements, or validity bounds).
+   - Attribute every finding to specific papers with inline numbered links using the exact URLs returned by `search`.
+4. **Extract 1–2 Lean BibTeX Citations deterministically:**
+   - Pick the **1–2 strongest, most relevant peer-reviewed papers** covering the section's core claims (never dump 5–10 references where 1–2 suffice).
+   - Fetch exact BibTeX directly from each paper's returned DOI (never guess volume/pages/year):
+     ```bash
+     curl -sL -H "Accept: application/x-bibtex" "https://doi.org/<DOI>"
+     ```
+   - If a paper has no DOI, fall back to CrossRef lookup or the browser modal for that single paper.
+
+### 2B. Fallback Path — `browser` Subagent (Only When MCP Is Not Configured)
 - Invoke the `browser` subagent (`Model: "flash"`) with a prompt instructing it to:
   1. Navigate to `https://consensus.app` and run **1–2 consolidated searches** by default (at most 3–4 only when claims are genuinely unrelated or requested) covering the extracted claims.
-     - **Effort Level (`Standard` by default):** Leave or select **Standard** in the **Effort level** dropdown (bottom-right of the search box) unless the user explicitly asks for a different level (e.g., higher effort / deep search).
-     - **Open Access & Peer-Reviewed Filter:** When the user requests Open Access and/or peer-reviewed-only citations, enable Consensus's built-in **Open Access** and **Exclude Preprints** filters via the search filter bar (or URL query parameters `?exclude_preprints=true&oa=true`). Verify the unlocked Open Access badge / publisher license on each selected paper card before extracting its BibTeX, avoiding subscription-only journals whenever an Open Access peer-reviewed alternative exists.
-  2. **Authentication check:** If Consensus redirects to `https://consensus.app/sign-up/` or asks to log in, **pause immediately** and return `BLOCKED / AUTH_REQUIRED`. Ask the user to sign in inside the browser pane, then resume the **same** subagent conversation ID via `send_message`.
-  3. For each claim group, inspect Consensus's synthesis and cited papers to determine:
-     - **Verdict:** *Confirmed*, *Confirmed with Nuance*, or *Overstated / Contradicted*.
-     - **Missing nuances or overstatements** (e.g., missing physical effects, calibration requirements, or validity bounds).
-  4. **Extract 1–2 Lean BibTeX Citations directly from Consensus:**
-     - Select the **1–2 most relevant, high-impact peer-reviewed papers** that cover the section's core claims (keep citations strictly lean — never dump 5–10 references where 1–2 suffice).
-     - On the Consensus search results page, click **`References <N> papers`** to open the **References** side drawer.
-     - On the chosen paper card, click **`More actions`** (`...`) $\rightarrow$ **`Cite paper`**.
-     - In the **"Cite this finding"** modal, select the **`BibTeX`** tab and extract the exact BibTeX text.
-  5. **Clean up temporary Consensus threads:** Before finishing, navigate to `https://consensus.app/history/` and delete **only** the temporary search threads created during this check (never touch the user's pre-existing threads).
+     - **Effort Level (`Standard` by default):** Leave or select **Standard** in the **Effort level** dropdown (bottom-right of the search box) unless the user explicitly asks for a different level.
+     - **Open Access & Peer-Reviewed Filter:** When the user requests Open Access and/or peer-reviewed-only citations, enable **Open Access** and **Exclude Preprints** (`?exclude_preprints=true&oa=true`) and verify the Open Access badge / publisher license before extracting BibTeX.
+  2. **Authentication check:** If redirected to `/sign-up/` or prompted to log in, pause and return `BLOCKED / AUTH_REQUIRED`. Ask the user to sign in inside the browser pane, then resume the **same** subagent `conversationId` via `send_message`.
+  3. Determine the **Verdict** (*Confirmed*, *Confirmed with Nuance*, or *Overstated / Contradicted*) and missing nuances for each claim group.
+  4. **Extract 1–2 Lean BibTeX Citations:** Open **`References <N> papers`**, click **`More actions`** (`...`) → **`Cite paper`** → **`BibTeX`** tab, and copy the exact BibTeX text.
+  5. **Clean up temporary Consensus threads:** Navigate to `https://consensus.app/history/` and delete **only** the temporary search threads created during this check.
 
 ### 3. Apply Results Based on Document Type
 - **If the target is an Article or Paper Review:**
@@ -58,11 +80,13 @@ Typical prompts that trigger this skill:
 
 ## Rate Limiting
 
-- Keep query count low: consolidate related claims into **1–2 Consensus queries** by default (only going up to 3–4 when claims span unrelated topics or the user explicitly asks for broader coverage) to conserve Consensus usage and browser round-trips.
+- Keep query count low: consolidate related claims into **1–2 Consensus queries** by default (only going up to 3–4 when claims span unrelated topics or the user explicitly asks for broader coverage).
+- Prefer `consensus:search` over `consensus:create_thread` whenever abstracts/excerpts suffice.
 
 ## Common Mistakes
 
-1. **Spawning a new browser subagent after login:** When the user signs in to Consensus, always call `send_message` with the **existing** subagent `conversationId` so it continues in the same authenticated tab.
-2. **Citation bloat:** Do not add 6–10 papers for a single report section. Pick the **1–2 strongest papers** (ideally from top field journals) that cover multiple claims in the section.
-3. **Guessing BibTeX fields:** Never invent volume, page numbers, or DOIs from memory — always extract the exact `BibTeX` tab content from Consensus's `... -> Cite paper -> BibTeX` modal.
-4. **Skipping Open Access filtering:** When Open Access citations are requested, always enable Consensus's **Open Access (`oa=true`)** and **Exclude Preprints (`exclude_preprints=true`)** filters first and verify the Open Access license before extracting BibTeX.
+1. **Using the browser subagent when Consensus MCP is active:** Always use `consensus:search` first—it uses far fewer tokens, is deterministic, and creates no thread history clutter.
+2. **Spawning a new browser subagent after login (fallback path):** Always call `send_message` with the **existing** subagent `conversationId` to stay in the same authenticated tab.
+3. **Citation bloat:** Do not add 6–10 papers for a single report section. Pick the **1–2 strongest papers** that cover multiple claims in the section.
+4. **Guessing BibTeX fields:** Never invent volume, page numbers, or DOIs from memory—fetch via `https://doi.org/<DOI>` (`Accept: application/x-bibtex`) or Consensus's `... -> Cite paper -> BibTeX` modal.
+5. **Adding unrequested MCP filters:** Do not set `year_min`, `sjr_max`, `study_types`, `domain`, or `open_access` unless the user explicitly asks for them.
