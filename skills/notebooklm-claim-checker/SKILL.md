@@ -17,6 +17,7 @@ Verifies technical and scientific claims in a report or article section strictly
 
 - **`browser` subagent** (`Model: "flash"` by default): Navigates to `https://notebooklm.google.com`, opens the target notebook, checks the **Sources** list, queries NotebookLM, and inspects inline citation chips.
 - **`zotero-note-extractor` / `scholar-kit` (`web_lookup.py`)** (optional): Resolves exact `BibTeX` entries from cited source titles/DOIs when `.bib` additions are needed.
+- **`evidence-ledger`**: Persists verified claims, exact verbatim source passages, scope/caveats, and human review status into `evidence_ledger.md`, and deterministically verifies quotes against local PDFs via `verify_ledger.py`.
 - **`scientific-writing` (`typst compile` / `build_paper.py`)** (optional): Compiles `.typ` or `.tex` documents and purges LaTeX auxiliary files.
 
 ## Workflow
@@ -45,7 +46,10 @@ Invoke the `browser` subagent (`Model: "flash"`) with a prompt instructing it to
      - **Exact source chips:** Click/inspect the inline citation chips (`[1]`, `[2]`, ...) to capture the **source title** and **quoted passage**.
      - **Missing nuances or overstatements** (e.g., missing physical effects, boundary conditions, or validity bounds).
 
-### 3. Apply Results Based on Document Type
+### 3. Persist to `evidence_ledger.md` & Apply Results Based on Document Type
+- **Update `evidence_ledger.md` (via `evidence-ledger` skill):**
+  - Append or update each checked claim in the project's `evidence_ledger.md` using the exact `evidence-ledger` schema (verbatim quotes copied from NotebookLM citation chips—multiple bullets if a claim draws from 2+ passages—plus a mandatory **Scope / Caveat** line, preserving any existing `[x] verified` entries). Mark unsupported/inferred claims `[?] unmatched`.
+  - When local PDFs are available, run `evidence-ledger/scripts/verify_ledger.py --ledger evidence_ledger.md --pdf-dir <pdfs> --update` so every quote is deterministically confirmed and stamped with its exact page number (`[MATCH p. N]` or `[NOT FOUND]`).
 - **If the target is an Article or Paper Review:**
   - Present the claim-by-claim verdict, flagged overstatements/nuances, and cited source passages in chat. Wait for user approval before editing files.
 - **If the target is a `.typ` or `.tex` Report:**

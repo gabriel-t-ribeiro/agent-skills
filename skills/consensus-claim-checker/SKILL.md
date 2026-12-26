@@ -26,6 +26,7 @@ Verifies technical and scientific claims in a report or article section against 
   - `search` — Primary low-cost lookup (`page_size: 20` default; returns title, authors, year, journal, citations, DOI, abstract, URL, and OA full-text excerpts on paid plans).
   - `create_thread` / `get_thread` — Use only when multi-step synthesis is explicitly needed; default `effort: "standard"`.
 - **`browser` subagent** (Fallback only, Model `"flash"` by default): Used only when Consensus MCP is unavailable/unconfigured.
+- **`evidence-ledger`**: Persists verified claims, verbatim passages/excerpts, scope/caveats, and human review status into `evidence_ledger.md`, and runs `verify_ledger.py` against local PDFs when available.
 - **`scientific-writing`**: Compiles `.typ` (`typst compile`) or `.tex` (`build_paper.py`) documents, enforces cross-reference, `siunitx`, and zero-synonym rules, and cleans LaTeX auxiliary build files (`.aux`, `.log`, `.fls`).
 
 ## Quick Start
@@ -69,7 +70,10 @@ Typical prompts that trigger this skill:
   4. **Extract 1–2 Lean BibTeX Citations:** Open **`References <N> papers`**, click **`More actions`** (`...`) → **`Cite paper`** → **`BibTeX`** tab, and copy the exact BibTeX text.
   5. **Clean up temporary Consensus threads:** Navigate to `https://consensus.app/history/` and delete **only** the temporary search threads created during this check.
 
-### 3. Apply Results Based on Document Type
+### 3. Persist to `evidence_ledger.md` & Apply Results Based on Document Type
+- **Update `evidence_ledger.md` (via `evidence-ledger` skill):**
+  - Append or update each checked claim in the project's `evidence_ledger.md` using the `evidence-ledger` schema (verbatim excerpts from local PDFs or Consensus full-text/abstracts—using `` `remote` `` when no local PDF exists—plus a mandatory **Scope / Caveat** line, preserving any existing `[x] verified` entries). Mark unsupported/inferred claims `[?] unmatched`.
+  - Whenever local PDFs exist for the cited papers, run `evidence-ledger/scripts/verify_ledger.py --ledger evidence_ledger.md --pdf-dir <pdfs> --update` to verify quotes deterministically and stamp exact page numbers.
 - **If the target is an Article or Paper Review:**
   - Present the claim-by-claim verdict, any flagged overstatements/nuances, and the extracted citations in chat. Wait for user approval before editing files.
 - **If the target is a Report (e.g., university `.typ` or `.tex` report):**
