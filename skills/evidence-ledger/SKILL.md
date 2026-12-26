@@ -41,9 +41,13 @@ Save as `evidence_ledger.md` in the report/paper repository root (or alongside t
 - **Scope / Caveat:** Boundary conditions, material, sample size, or assumptions limiting the source.
 - **Evidence:**
   - `source_file.pdf` (`@citekey`, p. 14) [MATCH p. 14]:
-    > "Exact verbatim phrase copied from the PDF."
+    ```text
+    Exact verbatim phrase copied from the PDF.
+    ```
   - `second_source.pdf` (`@citekey2`, p. 7) [MATCH p. 7]:
-    > "Second verbatim phrase if the claim combines two passages."
+    ```text
+    Second verbatim phrase if the claim combines two passages.
+    ```
 
 ### [C02] Sec. 3.3 — Unsupported or inferred claim example
 - **Status:** `[?] unmatched`
@@ -54,9 +58,9 @@ Save as `evidence_ledger.md` in the report/paper repository root (or alongside t
 ```
 
 ### Evidence Bullet Syntax (Parsed by `verify_ledger.py`)
-Each evidence item under `- **Evidence:**` must start with a backtick-wrapped PDF filename, followed by optional metadata in parentheses and an optional verification tag, then the verbatim quote on the next indented `>` line:
-- Local PDF: ``  - `paper.pdf` (`@key`, p. 4):`` followed by `    > "Exact verbatim quote."`
-- Remote-only source (e.g., Consensus abstract with no local PDF yet): ``  - `remote` (`@key`, abstract) [REMOTE]:`` followed by `    > "Exact excerpt from Consensus."`
+Each evidence item under `- **Evidence:**` must start with a backtick-wrapped PDF filename, followed by optional metadata in parentheses and an optional verification tag, then the verbatim phrase inside an indented fenced `text` code block (no surrounding quotation marks, so one-click Copy pastes directly into `Ctrl+F`):
+- Local PDF: ``  - `paper.pdf` (`@key`, p. 4):`` followed by an indented ```` ```text ```` block containing the exact verbatim phrase.
+- Remote-only source (e.g., Consensus abstract with no local PDF yet): ``  - `remote` (`@key`, abstract) [REMOTE]:`` followed by an indented ```` ```text ```` block containing the exact excerpt.
 
 ## Workflow
 
@@ -102,7 +106,7 @@ python3 /Users/gabrielribeiro/.gemini/config/skills/evidence-ledger/scripts/veri
 
 ## Common Mistakes
 
-1. **Paraphrasing inside a `>` quote block:** Even a one-word tweak breaks `Ctrl+F` and fails `verify_ledger.py`. Always copy exact text from PDF extraction, NotebookLM chips, or Consensus excerpts.
+1. **Paraphrasing inside a quote code block:** Even a one-word tweak breaks `Ctrl+F` and fails `verify_ledger.py`. Always copy exact text from PDF extraction, NotebookLM chips, or Consensus excerpts, without adding surrounding quotation marks inside the `text` code block.
 2. **Pasting whole paragraphs:** Defeats fast auditing. Quote 1–2 crisp sentences (or two short phrases from different pages) that directly ground the claim.
 3. **Overwriting `[x] verified` entries:** Always preserve user-confirmed rows when appending new sections or re-running checks.
 4. **Skipping `Scope / Caveat`:** A real verbatim quote applied outside its tested regime (material, temperature, geometry) is still a misleading claim.

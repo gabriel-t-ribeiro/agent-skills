@@ -187,11 +187,24 @@ def verify_ledger(
 
         quote_parts: list[str] = []
         j = i + 1
-        while j < len(lines) and lines[j].lstrip().startswith(">"):
-            q_match = QUOTE_RE.match(lines[j])
-            if q_match and q_match.group(1).strip():
-                quote_parts.append(q_match.group(1).strip())
+        while j < len(lines) and not lines[j].strip():
             j += 1
+
+        if j < len(lines) and lines[j].lstrip().startswith("```"):
+            j += 1
+            while j < len(lines) and not lines[j].lstrip().startswith("```"):
+                if lines[j].strip():
+                    quote_parts.append(lines[j].strip())
+                j += 1
+            if j < len(lines) and lines[j].lstrip().startswith("```"):
+                j += 1
+        else:
+            while j < len(lines) and lines[j].lstrip().startswith(">"):
+                q_match = QUOTE_RE.match(lines[j])
+                if q_match and q_match.group(1).strip():
+                    quote_parts.append(q_match.group(1).strip())
+                j += 1
+
         quote = " ".join(quote_parts).strip()
 
         if pdf_name.casefold() in {"remote", "abstract", "consensus", "web"}:
