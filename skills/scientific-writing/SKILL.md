@@ -21,10 +21,12 @@ Trigger this skill whenever drafting, revising, proofreading, compiling, or revi
 1. **Never explain something in a more complicated way than it actually is.**
    - Complexity in phrasing is not rigor; clarity is rigor.
    - Cut pseudo-intellectual filler, convoluted sentence nesting, and unnecessary jargon.
-2. **Common words over rare exactness.**
+2. **Common words & concrete physical verbs over rare exactness or abstract noun chains.**
    - Even if a rare or hyper-specialized word exists for an action or concept, **do not use it** if a common, widely understood word conveys the same meaning. Uncommon vocabulary slows the reader down and hurts comprehension.
-3. **Plain motivation.**
+   - Prefer concrete physical verbs over chains of abstract nominalizations (e.g., *"pressure shifts the mean width without straightening the wall"* rather than *"induces an alteration in dimensional conformity"*), while keeping formal scientific register (never casual or colloquial wording).
+3. **Plain motivation & decision framing.**
    - State the physical motivation, experimental condition, or algorithmic choice directly so reviewers and practitioners can follow the logic without guessing.
+   - **Verdict-first for results & engineering decisions:** In results, parameter comparisons, and trade-off/decision paragraphs, lead with the verdict or contrast, support it with the numbers, and close with the physical takeaway (what changes and what does not). Do **not** force this pattern in narrative, context-setting, or nuanced discussion paragraphs where background needs to come first.
 4. **Narrative thread:** Each idea creates the need for the next, with nothing announced. The reader is led to understand the work sentence by sentence, even when the subject changes.
    - **Scope:** body text of reports, papers, and dissertations, in English and PT-PT. It does not cover slides, captions, tables, vault notes, or chat.
    - **The link comes from the ideas.** A result, limitation, or repeated idea leads on to what follows. Use a connector only for a real contrast, cause, or consequence, and never announce the next step (*"We now analyze the defocus"*).
