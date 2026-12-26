@@ -41,12 +41,14 @@ Save as `evidence_ledger.md` in the report/paper repository root (or alongside t
 - **Scope / Caveat:** Boundary conditions, material, sample size, or assumptions limiting the source.
 - **Evidence:**
   - `source_file.pdf` (`@citekey`, p. 14) [MATCH p. 14]:
+    > "Exact verbatim phrase copied from the PDF."
     ```text
-    Exact verbatim phrase copied from the PDF.
+    distinctive single-line Ctrl+F anchor
     ```
   - `second_source.pdf` (`@citekey2`, p. 7) [MATCH p. 7]:
+    > "Second verbatim phrase if the claim combines two passages."
     ```text
-    Second verbatim phrase if the claim combines two passages.
+    second single-line anchor
     ```
 
 ### [C02] Sec. 3.3 — Unsupported or inferred claim example
@@ -58,9 +60,11 @@ Save as `evidence_ledger.md` in the report/paper repository root (or alongside t
 ```
 
 ### Evidence Bullet Syntax (Parsed by `verify_ledger.py`)
-Each evidence item under `- **Evidence:**` must start with a backtick-wrapped PDF filename, followed by optional metadata in parentheses and an optional verification tag, then the verbatim phrase inside an indented fenced `text` code block (no surrounding quotation marks, so one-click Copy pastes directly into `Ctrl+F`):
-- Local PDF: ``  - `paper.pdf` (`@key`, p. 4):`` followed by an indented ```` ```text ```` block containing the exact verbatim phrase.
-- Remote-only source (e.g., Consensus abstract with no local PDF yet): ``  - `remote` (`@key`, abstract) [REMOTE]:`` followed by an indented ```` ```text ```` block containing the exact excerpt.
+Each evidence item under `- **Evidence:**` starts with a backtick-wrapped PDF filename, followed by optional metadata in parentheses and an optional verification tag, then:
+1. The **full verbatim phrase** as an indented `> "..."` blockquote (so you can read the full grounding directly in the ledger and `verify_ledger.py` checks it verbatim).
+2. A **short `Ctrl+F` anchor** inside an indented ```` ```text ```` code block: **3–6 distinctive words from a single unbroken PDF line** (no line breaks, no hyphenated line-wraps, no surrounding quotes) so one-click Copy always hits in Zotero / PDF viewers.
+- Local PDF: ``  - `paper.pdf` (`@key`, p. 4):`` followed by `    > "Exact verbatim quote."` and an indented ```` ```text ```` `Ctrl+F` anchor block.
+- Remote-only source (e.g., Consensus abstract with no local PDF yet): ``  - `remote` (`@key`, abstract) [REMOTE]:`` followed by `    > "Exact excerpt from Consensus."` (code block optional for remote abstracts).
 
 ## Workflow
 
@@ -106,7 +110,7 @@ python3 /Users/gabrielribeiro/.gemini/config/skills/evidence-ledger/scripts/veri
 
 ## Common Mistakes
 
-1. **Paraphrasing inside a quote code block:** Even a one-word tweak breaks `Ctrl+F` and fails `verify_ledger.py`. Always copy exact text from PDF extraction, NotebookLM chips, or Consensus excerpts, without adding surrounding quotation marks inside the `text` code block.
+1. **Paraphrasing inside a `>` quote block or using multi-line `Ctrl+F` anchors:** Even a one-word tweak breaks `verify_ledger.py`, and long multi-line anchors fail `Ctrl+F` in Zotero due to PDF line breaks. Keep the full verbatim phrase in `> "..."` and put a short 3–6 word single-line anchor (no quotes, no line breaks) in the ```` ```text ```` code block.
 2. **Pasting whole paragraphs:** Defeats fast auditing. Quote 1–2 crisp sentences (or two short phrases from different pages) that directly ground the claim.
 3. **Overwriting `[x] verified` entries:** Always preserve user-confirmed rows when appending new sections or re-running checks.
 4. **Skipping `Scope / Caveat`:** A real verbatim quote applied outside its tested regime (material, temperature, geometry) is still a misleading claim.
