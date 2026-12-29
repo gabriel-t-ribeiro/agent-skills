@@ -34,8 +34,8 @@ Invoke the `browser` subagent (`Model: "flash"`) with a prompt instructing it to
    - Navigate to the provided NotebookLM URL (`https://notebooklm.google.com/...` or `https://notebook.google.com/notebook/...`), or to `https://notebooklm.google.com` and open the named notebook.
    - **Authentication check:** If redirected to Google sign-in (`accounts.google.com`), **pause immediately** and return `BLOCKED / AUTH_REQUIRED`. Ask the user to sign in inside the browser pane, then resume the **same** subagent `conversationId` via `send_message`.
    - If no notebook was specified and multiple notebooks exist, pause and ask the user which notebook to use.
-2. **Check for missing PDFs / sources (Drag-and-Drop Staging):**
-   - Inspect the notebook's **Sources** panel before or during verification.
+2. **Check for missing PDFs / sources once on open (Drag-and-Drop Staging):**
+   - Inspect the notebook's **Sources** panel **once when first opening the notebook** (do not re-scan the entire sidebar on every follow-up message in the same session; after an upload, only confirm the newly added count/names).
    - If any relevant PDF/paper is **not** in the notebook (or NotebookLM reports that the current sources do not cover the claim), **pause immediately**:
      1. Create a temporary staging folder (e.g., `/tmp/notebooklm_upload/`) and copy all missing PDFs into it.
      2. Open that folder in Finder (`open /tmp/notebooklm_upload/`) and give the user a clickable `file://` link so they can select all and drag-and-drop them into NotebookLM's *Add sources* dialog in one go.
