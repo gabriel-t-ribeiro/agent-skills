@@ -22,9 +22,10 @@ Verifies technical and scientific claims in a report or article section strictly
 
 ## Workflow
 
-### 1. Extract Core Claims from the Target Text
+### 1. Local Triage First & Extract Core Claims
 - Read the target section (`.typ`, `.tex`, or `.md`).
-- Group the scientific, physical, or methodological claims into **1 to 4 focused claim groups** (do not run a separate query for every single sentence).
+- **Skip NotebookLM when local search suffices:** For straightforward quote, value, or single-PDF checks where you already know the local PDF(s), run `evidence-ledger/scripts/verify_ledger.py --search` directly (instant, **0 browser turns**). Reserve NotebookLM for **cross-PDF synthesis** (when you don't know which source covers a claim, or want nuances/contradictions checked across multiple PDFs and slides).
+- Group the remaining claims with numbered IDs (`[C01]`, `[C02]`, …) so they can be sent in **one batched prompt** (avoid sequential per-claim round-trips).
 
 ### 2. Delegate Verification to the `browser` Subagent
 Invoke the `browser` subagent (`Model: "flash"`) with a prompt instructing it to:
@@ -39,12 +40,12 @@ Invoke the `browser` subagent (`Model: "flash"`) with a prompt instructing it to
      1. Create a temporary staging folder (e.g., `/tmp/notebooklm_upload/`) and copy all missing PDFs into it.
      2. Open that folder in Finder (`open /tmp/notebooklm_upload/`) and give the user a clickable `file://` link so they can select all and drag-and-drop them into NotebookLM's *Add sources* dialog in one go.
      3. Once the user confirms the upload is complete, resume the **same** subagent `conversationId` via `send_message` to re-run the check (and remove `/tmp/notebooklm_upload/` when done).
-3. **Verify each claim group strictly against the uploaded sources:**
-   - Ask NotebookLM to evaluate each claim group using only the notebook's sources and cite exact passages.
-   - For each claim group, record:
-     - **Verdict:** *Supported*, *Supported with Nuance*, or *Unsupported / Contradicted by Sources*.
-     - **Exact source chips:** Click/inspect the inline citation chips (`[1]`, `[2]`, ...) to capture the **source title** and **quoted passage**.
-     - **Missing nuances or overstatements** (e.g., missing physical effects, boundary conditions, or validity bounds).
+3. **Send ONE batched structured prompt & extract text directly (minimize browser turns):**
+   - Pack all claim IDs (`[C01]`, `[C02]`, …) into **one prompt** instructing NotebookLM to answer strictly from the uploaded sources and reply as a structured table/block:
+     `Claim ID | Verdict (Supported / Supported with Nuance / Unsupported) | Exact Source Filename | Exact Verbatim Quote | Short 3–6 word single-line Ctrl+F anchor | Scope / Caveat`
+   - Wait once for generation to finish, then confirm the response covers all requested claim IDs.
+   - **Text-first extraction:** Extract the full reply text directly (via the **Copy** button or DOM text) and **avoid extra scroll screenshots** unless an error or auth wall appears.
+   - **Skip clicking every inline citation chip:** Do **not** click `[1]`, `[2]`, … one by one in the UI when local PDFs exist—let `verify_ledger.py` confirm the verbatim quotes deterministically in 0 browser turns. Only click a specific chip later if `verify_ledger.py` flags `[NOT FOUND]` or the source has no local PDF.
 
 ### 3. Persist to `evidence_ledger.md` & Apply Results Based on Document Type
 - **Update `evidence_ledger.md` (via `evidence-ledger` skill):**
@@ -61,5 +62,6 @@ Invoke the `browser` subagent (`Model: "flash"`) with a prompt instructing it to
 ## Common Mistakes
 
 1. **Spawning a new browser subagent after login or PDF upload:** Always call `send_message` with the **existing** subagent `conversationId` so it continues in the same authenticated notebook tab.
-2. **Allowing ungrounded answers:** Always instruct NotebookLM to answer strictly from the uploaded sources and flag when a relevant PDF is missing instead of filling gaps from general knowledge.
-3. **Guessing BibTeX fields:** NotebookLM has no BibTeX export modal; always resolve `.bib` entries via `zotero-note-extractor` or `scholar-kit`'s `web_lookup.py` using the cited source title or DOI.
+2. **Clicking every citation chip or sending sequential per-claim queries:** Batch claims into one structured prompt, extract text via Copy/DOM (no scroll screenshots), and let `verify_ledger.py` verify quotes locally—only click a chip for `[NOT FOUND]` or remote-only sources.
+3. **Allowing ungrounded answers:** Always instruct NotebookLM to answer strictly from the uploaded sources and flag when a relevant PDF is missing instead of filling gaps from general knowledge.
+4. **Guessing BibTeX fields:** NotebookLM has no BibTeX export modal; always resolve `.bib` entries via `zotero-note-extractor` or `scholar-kit`'s `web_lookup.py` using the cited source title or DOI.
