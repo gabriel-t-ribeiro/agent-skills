@@ -11,7 +11,15 @@
 3. **Figures, Tables, Captions & Float Placement:**
    - Defer Matplotlib/schematic layout rules (zero-overlap clearances, ISO/ASME side-pull leader lines, font sizes) to **`great-graphs`**.
    - **Introduce before placing & sequential order (including annexes):** Reference every numbered figure, table, and equation in strict sequential order in the preceding body text (`\autoref{...}` / `@...`, or with non-breaking spaces like `Figure~1`, `Table~2`, `Eq.~(3)` when writing literal labels). Keep annexes/appendices minimal in prose and introduce every annexed figure, table, or element directly from the main body text (e.g., *"Annex~A (Figure~A.1)..."*). Place body floats after (typically right after) their first mention; remove or unnumber orphans.
-   - **Captions:** Place captions **above tables** and **below figures**. Keep them self-contained (describe what is shown) and put the takeaway in the body text.
+   - **Captions (identification & conditions — never conclusions):** Place captions **above tables** and **below figures**, keeping them self-contained without repeating the analysis.
+     - **What goes in the caption:** (1) Title/subject of the plot, schematic, or photo; (2) key context needed to read it standalone — operating conditions, geometry, units, markers/line styles, error-bar definition, panel labels `(a)`, `(b)`, and source credit if adapted. No *"why it matters"* or conclusions.
+     - **What goes in the main text:** (1) Directing attention to the trend, peak, inflection, or comparison (`Figure 2`); (2) meaning and mechanism (*why* the curve behaves that way and how it connects to hypotheses/models); (3) caveats, uncertainties, anomalies, and regime limits.
+     - **Practical length target (ceiling, not a goal — cut anything that repeats the main text):**
+       - Standard plots, schematics, or photos: **1–2 sentences (~15–40 words)**.
+       - Simple plots or CAD views: **~10–25 words** (title + key condition/unit).
+       - Multi-panel or experimental figures: **~30–60 words** (panel labels `(a)`, `(b)`, operating conditions, error-bar definition, adaptation credit).
+       - *Journals vs. theses:* Journal captions skew tighter; thesis captions may run slightly longer for reproducibility, provided they contain no conclusions.
+     - **Self-check:** If deleting a sentence from the caption leaves the plot unreadable, keep it in the caption; if it states a finding or implication, move it to the prose.
    - **Tables:** Use **no vertical lines**—horizontal rules only (`booktabs` `\toprule`, `\midrule`, `\bottomrule` in LaTeX; equivalent minimal rules in Typst).
    - **Vector graphics:** Export plots, charts, and CAD schematics as vector files (`PDF`, `SVG`, or `EPS`) rather than raster `PNG`/`JPG` so text and lines stay crisp when zoomed (reserve raster for photographs, high-density heatmaps, or layer tiles).
    - **Float placement (LaTeX):** Insert `\FloatBarrier` (`placeins` package) before Discussion and Conclusion so figures stay in their Results section.
