@@ -13,7 +13,8 @@ Verifies technical and scientific claims in a report or article section against 
 ### Default Verification Order
 1. **Prefer NotebookLM First (Conserve Consensus Usage):** Before spending Consensus queries, check whether the claims are already covered by local PDFs (articles, books, slides) or an existing NotebookLM notebook. Whenever sufficient sources exist locally or in NotebookLM, delegate verification to **`notebooklm-claim-checker`** first (where usage limits are much more generous), and reserve Consensus strictly for gaps or claims not backed by curated sources.
 2. **Consensus MCP (Default Primary Path):** Always use the configured `consensus` MCP server (`https://mcp.consensus.app/mcp`) whenever its tools are available—it returns structured paper metadata, DOIs, abstracts, and open-access full-text excerpts in a single call with a fraction of the token usage and zero browser/history cleanup.
-3. **Browser Subagent (Fallback Only):** Use the `browser` subagent on `https://consensus.app` **only** when Consensus MCP is not configured/available, or when the user explicitly requests Consensus's web UI synthesis.
+3. **Free OpenAlex Fallback & OA PDF Downloader (Zero Consensus Quota):** When Consensus quota is tight (`percent_used >= 80` or exhausted), or when you want to auto-download open-access PDFs from DOIs into a local folder for **NotebookLM** and **`evidence-ledger`**, run `scripts/fetch_oa_papers.py` (stdlib-only, reads `OPENALEX_API_KEY` and optional `USER_EMAIL` from `~/.env`).
+4. **Browser Subagent (Fallback Only):** Use the `browser` subagent on `https://consensus.app` **only** when Consensus MCP is not configured/available, or when the user explicitly requests Consensus's web UI synthesis.
 
 ### Deliverable Mode
 - **For Reports (`.typ` / `.tex` lab or CAE reports):** Immediately apply nuance fixes and add **1–2 lean, high-impact citations** to `.bib` and `.typ` (`@key` / `#cite(...)`) or `.tex` (`\cite{...}`), then compile the PDF via `scientific-writing` (`typst compile` or `build_paper.py`).
@@ -26,6 +27,10 @@ Verifies technical and scientific claims in a report or article section against 
   - `search` — **Default primary lookup** (`page_size: 100`, capped at `<= 100` unless explicitly asked; 1 search charge covers up to 100 papers and returns title, authors, year, journal, citations, DOI, abstract, URL, and OA full-text excerpts on paid plans).
   - `list_collections` / `create_collection` / `add_papers_to_collection` — **Free library tools** (0 usage spent) to save actually cited/used papers.
   - `create_thread` / `get_thread` — **Thesis-level / deep work only** (never used automatically for routine checks; default `effort: "standard"`).
+- **`scripts/fetch_oa_papers.py`** (Zero-dependency Python stdlib script, reads `OPENALEX_API_KEY` and optional `USER_EMAIL` from environment or `~/.env` — never prints secrets):
+  - `search` — Free OpenAlex engineering/scientific discovery (`--query`, `--year-min`, `--year-max`, `--oa-only`, `--sort`, `--limit`, optional `--download-dir`).
+  - `download` — Auto-downloads open-access PDFs from DOIs, OpenAlex IDs, or arXiv IDs (chain: **arXiv → OpenAlex Content API → OpenAlex `pdf_url` → Unpaywall**) into a local folder named in `snake_case`, and lists any paywalled DOIs for quick manual download via university VPN/b-on.
+  - `quota` — Verifies `OPENALEX_API_KEY` / `USER_EMAIL` setup and prints OpenAlex rate-limit headers.
 - **`browser` subagent** (Fallback only, Model `"flash"` by default): Used only when Consensus MCP is unavailable/unconfigured.
 - **`evidence-ledger`**: Persists verified claims, verbatim passages/excerpts, scope/caveats, and human review status into `evidence_ledger.md`, and runs `verify_ledger.py` against local PDFs when available.
 - **`scientific-writing`**: Compiles `.typ` (`typst compile`) or `.tex` (`build_paper.py`) documents, enforces cross-reference, `siunitx`, and zero-synonym rules, and cleans LaTeX auxiliary build files (`.aux`, `.log`, `.fls`).
@@ -66,6 +71,25 @@ Typical prompts that trigger this skill:
    - If none fits, call `consensus:create_collection` with a short descriptive `name` and `description`.
    - Call `consensus:add_papers_to_collection` with the `collection_id` and the `paper_ids` (from `search` results) and/or `dois` for the papers actually cited/used in the work.
    - In your final summary, link the collection name to its returned `collection_url`.
+
+### 2A-bis. Free OpenAlex Discovery & OA PDF Auto-Download (`scripts/fetch_oa_papers.py`)
+Use this whenever Consensus quota is low/exhausted, or right after Consensus `search` to pull open-access PDFs locally for **NotebookLM** and **`evidence-ledger`** (zero Consensus quota spent):
+```bash
+# Check key setup & rate-limit headers (never prints the key)
+python3 ~/.gemini/config/skills/consensus-claim-checker/scripts/fetch_oa_papers.py quota
+
+# Free engineering paper search (optional --oa-only, --year-min, --sort cited_by_count:desc)
+python3 ~/.gemini/config/skills/consensus-claim-checker/scripts/fetch_oa_papers.py search \
+  --query "void fraction optical depth from defocus bubbly flow" \
+  --limit 15 --oa-only
+
+# Download OA PDFs from DOIs (saves snake_case PDFs, lists paywalled DOIs for manual UA/b-on fetch)
+python3 ~/.gemini/config/skills/consensus-claim-checker/scripts/fetch_oa_papers.py download \
+  --doi "10.1016/j.ijmultiphaseflow.2020.103456" \
+  --out-dir "<target_pdf_dir>"
+```
+- **University access note:** OpenAlex only serves **open-access** PDFs; university logins/VPNs do not expand OpenAlex API downloads. Only open the paywalled DOIs listed in the script's `Needs manual university download` summary via your university network/b-on.
+- **No shadow libraries:** Never attempt Sci-Hub/LibGen or bypass publisher access controls.
 
 ### 2B. Fallback Path — `browser` Subagent (Only When MCP Is Not Configured)
 - Invoke the `browser` subagent (`Model: "flash"`) with a prompt instructing it to:
