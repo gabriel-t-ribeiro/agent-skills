@@ -84,7 +84,7 @@ Typical prompts that trigger this skill:
 - **If the target is an Article or Paper Review:**
   - Present the claim-by-claim verdict, any flagged overstatements/nuances, and the extracted citations in chat. Wait for user approval before editing files.
 - **If the target is a Report (e.g., university `.typ` or `.tex` report):**
-  - Append the 1–2 extracted BibTeX entries to the `.bib` file (adjusting the citation key if needed to match project conventions, e.g., `AuthorYearKeyword`).
+  - Append the 1–2 extracted BibTeX entries to the `.bib` file preceded by a `% source: doi.org` comment (so `bibliography-formatter` skips redundant re-verification and only applies style/mechanical formatting), adjusting the citation key if needed to match project conventions (e.g., `AuthorYearKeyword`).
   - Edit the `.typ` or `.tex` section to refine any overstated claims/nuances and insert `@key` / `#cite(...)` (Typst) or `\cite{...}` (LaTeX) at the exact claims they support.
   - Compile the PDF via `scientific-writing` (`typst compile` for `.typ`, or `build_paper.py` for `.tex` to purge auxiliary files).
   - Present the claim-by-claim summary and applied changes concisely in chat.
