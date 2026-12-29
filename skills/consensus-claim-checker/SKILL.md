@@ -23,8 +23,9 @@ Verifies technical and scientific claims in a report or article section against 
 
 - **Consensus MCP server** (`consensus` in `~/.gemini/config/mcp_config.json`, `https://mcp.consensus.app/mcp` with `Authorization: Bearer <API_KEY>`):
   - `get_usage` — Free quota check (0 usage spent).
-  - `search` — Primary low-cost lookup (`page_size: 20` default; returns title, authors, year, journal, citations, DOI, abstract, URL, and OA full-text excerpts on paid plans).
-  - `create_thread` / `get_thread` — Use only when multi-step synthesis is explicitly needed; default `effort: "standard"`.
+  - `search` — **Default primary lookup** (`page_size: 100`, capped at `<= 100` unless explicitly asked; 1 search charge covers up to 100 papers and returns title, authors, year, journal, citations, DOI, abstract, URL, and OA full-text excerpts on paid plans).
+  - `list_collections` / `create_collection` / `add_papers_to_collection` — **Free library tools** (0 usage spent) to save actually cited/used papers.
+  - `create_thread` / `get_thread` — **Thesis-level / deep work only** (never used automatically for routine checks; default `effort: "standard"`).
 - **`browser` subagent** (Fallback only, Model `"flash"` by default): Used only when Consensus MCP is unavailable/unconfigured.
 - **`evidence-ledger`**: Persists verified claims, verbatim passages/excerpts, scope/caveats, and human review status into `evidence_ledger.md`, and runs `verify_ledger.py` against local PDFs when available.
 - **`scientific-writing`**: Compiles `.typ` (`typst compile`) or `.tex` (`build_paper.py`) documents, enforces cross-reference, `siunitx`, and zero-synonym rules, and cleans LaTeX auxiliary build files (`.aux`, `.log`, `.fls`).
@@ -44,10 +45,11 @@ Typical prompts that trigger this skill:
 - Confirm local PDFs / NotebookLM do not already cover them; if they do, route to `notebooklm-claim-checker` instead.
 
 ### 2A. Primary Path — Consensus MCP
-1. **Check usage (free):** Call `consensus:get_usage` before multi-query checks or when quota may be tight (1 second, 0 quota spent). If `included_usage.percent_used >= 80` or `has_usage_remaining` is `false`, surface the usage note clearly.
-2. **Search (1–2 calls by default):** Call `consensus:search` with `query` and default `page_size: 20` (1 flat call per ≤100 papers).
+1. **Check usage (free):** Call `consensus:get_usage` before multi-search checks, before any `create_thread` call, or when quota may be tight (1 second, 0 quota spent). If `included_usage.percent_used >= 80` or `has_usage_remaining` is `false`, surface the usage note clearly and **pause to confirm before calling `create_thread`**.
+2. **Search (default for all routine questions & reports):** Call `consensus:search` with `query` and **`page_size: 100`** (hard cap: **≤100 papers per call** unless the user explicitly asks for more). Because **1 search charge covers up to 100 papers**, `page_size: 100` gives 5× more candidates for the exact same quota cost as `page_size: 20` (while avoiding the 2–3× cost of `page_size: 200–300`).
+   - **Consolidate queries:** Run **1 broad `search` call** by default (2 max only when topics are genuinely unrelated).
    - **Filters:** Leave filters unset unless the user explicitly asks for them (e.g., set `open_access: true` and/or `exclude_preprints: true` only when Open Access / peer-reviewed-only citations are requested).
-   - **Full synthesis (optional):** Use `consensus:create_thread` with `effort: "standard"` (never `"high"`/`"max"` unless explicitly requested) only when a single `search` call cannot answer a complex synthesis question. Poll `get_thread` at the returned `poll_after_seconds`.
+   - **Research agent gate (`create_thread`):** Reserve `consensus:create_thread` strictly for **thesis/dissertation-level synthesis, multi-step citation snowballing, or when the user explicitly requests deep synthesis**. Never call it for routine lab/course report checks or quick questions. When used, default to `effort: "standard"` (never `"high"`/`"max"` unless explicitly requested) and poll `get_thread` at the returned `poll_after_seconds`.
 3. **Evaluate each claim group** from the returned abstracts, full-text excerpts, and metadata:
    - **Verdict:** *Confirmed*, *Confirmed with Nuance*, or *Overstated / Contradicted*.
    - **Missing nuances or overstatements** (e.g., missing physical effects, calibration requirements, or validity bounds).
@@ -59,6 +61,11 @@ Typical prompts that trigger this skill:
      curl -sL -H "Accept: application/x-bibtex" "https://doi.org/<DOI>"
      ```
    - If a paper has no DOI, fall back to CrossRef lookup or the browser modal for that single paper.
+5. **Save actually used papers to a Consensus Collection (free — 0 usage):**
+   - Call `consensus:list_collections` and look for an existing adequate collection matching the course or project (e.g., `PPFM`, `MA`, `SAVI`, `Dissertation`).
+   - If none fits, call `consensus:create_collection` with a short descriptive `name` and `description`.
+   - Call `consensus:add_papers_to_collection` with the `collection_id` and the `paper_ids` (from `search` results) and/or `dois` for the papers actually cited/used in the work.
+   - In your final summary, link the collection name to its returned `collection_url`.
 
 ### 2B. Fallback Path — `browser` Subagent (Only When MCP Is Not Configured)
 - Invoke the `browser` subagent (`Model: "flash"`) with a prompt instructing it to:
@@ -82,15 +89,19 @@ Typical prompts that trigger this skill:
   - Compile the PDF via `scientific-writing` (`typst compile` for `.typ`, or `build_paper.py` for `.tex` to purge auxiliary files).
   - Present the claim-by-claim summary and applied changes concisely in chat.
 
-## Rate Limiting
+## Rate Limiting & Usage Discipline
 
-- Keep query count low: consolidate related claims into **1–2 Consensus queries** by default (only going up to 3–4 when claims span unrelated topics or the user explicitly asks for broader coverage).
-- Prefer `consensus:search` over `consensus:create_thread` whenever abstracts/excerpts suffice.
+- **Exact billing rule:** Every **1–100 papers** returned by `consensus:search` counts as **1 search charge** (so `page_size: 100` costs the same as `page_size: 20`, while `page_size: 200–300` costs 2–3×).
+- **Free MCP tools (0 usage):** `get_usage`, `list_collections`, `list_papers_in_collection`, `create_collection`, `update_collection`, and `add_papers_to_collection`.
+- Keep query count low: run **1 broad `search` call (`page_size: 100`)** by default (2 max if topics are genuinely unrelated).
+- **Never** run `consensus:create_thread` for routine questions or lab/course reports — reserve it strictly for thesis-level deep work or explicit requests.
 
 ## Common Mistakes
 
 1. **Using the browser subagent when Consensus MCP is active:** Always use `consensus:search` first—it uses far fewer tokens, is deterministic, and creates no thread history clutter.
-2. **Spawning a new browser subagent after login (fallback path):** Always call `send_message` with the **existing** subagent `conversationId` to stay in the same authenticated tab.
-3. **Citation bloat:** Do not add 6–10 papers for a single report section. Pick the **1–2 strongest papers** that cover multiple claims in the section.
-4. **Guessing BibTeX fields:** Never invent volume, page numbers, or DOIs from memory—fetch via `https://doi.org/<DOI>` (`Accept: application/x-bibtex`) or Consensus's `... -> Cite paper -> BibTeX` modal.
-5. **Adding unrequested MCP filters:** Do not set `year_min`, `sjr_max`, `study_types`, `domain`, or `open_access` unless the user explicitly asks for them.
+2. **Calling `create_thread` for routine checks or exceeding `page_size: 100` unprompted:** Burns monthly quota fast; stick to `consensus:search` with `page_size: 100` unless the user asks for thesis-level deep synthesis.
+3. **Forgetting to save cited papers into a Consensus collection:** Always file actually used papers via the free library tools (`list_collections` → `create_collection` if needed → `add_papers_to_collection`).
+4. **Spawning a new browser subagent after login (fallback path):** Always call `send_message` with the **existing** subagent `conversationId` to stay in the same authenticated tab.
+5. **Citation bloat:** Do not add 6–10 papers for a single report section. Pick the **1–2 strongest papers** that cover multiple claims in the section.
+6. **Guessing BibTeX fields:** Never invent volume, page numbers, or DOIs from memory—fetch via `https://doi.org/<DOI>` (`Accept: application/x-bibtex`) or Consensus's `... -> Cite paper -> BibTeX` modal.
+7. **Adding unrequested MCP filters:** Do not set `year_min`, `sjr_max`, `study_types`, `domain`, or `open_access` unless the user explicitly asks for them.
