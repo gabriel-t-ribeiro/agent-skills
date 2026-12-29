@@ -83,11 +83,12 @@ python3 ~/.gemini/config/skills/consensus-claim-checker/scripts/fetch_oa_papers.
   --query "void fraction optical depth from defocus bubbly flow" \
   --limit 15 --oa-only
 
-# Download OA PDFs from DOIs (saves snake_case PDFs, lists paywalled DOIs for manual UA/b-on fetch)
+# Download OA PDFs from DOIs into a temporary Zotero staging inbox (never write directly into zotero/)
 python3 ~/.gemini/config/skills/consensus-claim-checker/scripts/fetch_oa_papers.py download \
   --doi "10.1016/j.ijmultiphaseflow.2020.103456" \
-  --out-dir "<target_pdf_dir>"
+  --out-dir "zotero_inbox/<collection>"
 ```
+- **Zotero staging-inbox workflow (default):** Never write or modify files directly inside `0_uni_obsidian/zotero/`. Download OA PDFs into a temporary staging folder (e.g., `/tmp/zotero_inbox/<collection>/` or a repo-ignored `zotero_inbox/<collection>/`), link/reveal it so the user can drag-and-drop all PDFs into the matching Zotero collection (`2m DPE`, `2m1s MA`, `2m1s PPFM`, `CtF2`, `Learning`, `MyWork`) in one go (keeping Zotero's database & ZotMoov/ZotFile filing intact), and **delete the temporary staging folder once done**.
 - **University access note:** OpenAlex only serves **open-access** PDFs; university logins/VPNs do not expand OpenAlex API downloads. Only open the paywalled DOIs listed in the script's `Needs manual university download` summary via your university network/b-on.
 - **No shadow libraries:** Never attempt Sci-Hub/LibGen or bypass publisher access controls.
 
