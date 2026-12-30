@@ -78,16 +78,18 @@ Calibrate every claim against its empirical evidence:
 
 1. **Zero Synonyms (Strict 1:1 Lexical Mapping):**
    - Once a canonical term is introduced for a component, parameter, method, metric, or physical entity, **use that exact term everywhere** across prose, headings, captions, tables, and docstrings (e.g., always *"experimental setup"*, never alternating with *"test rig"* or *"apparatus"*).
-2. **Define Acronyms & Non-Standard Terms (Never Undefined in Titles):**
-   - Define every acronym and non-standard concept term on its first appearance in the prose (e.g., *"reinforcement learning (RL)"*), and **use the acronym consistently thereafter** (e.g., *"RL"* everywhere after, never reverting to the full phrase).
+2. **Define Acronyms & Non-Standard Terms (Once Only, Sentence Case):**
+   - Define every acronym and non-standard concept term **once** on its first appearance in the prose (e.g., *"reinforcement learning (RL)"*), and **use the acronym consistently thereafter** across body text, tables, captions, and figure labels (never redefine or repeatedly spell it out later).
+   - **Sentence case mid-sentence:** Never capitalize common technical phrases mid-sentence (e.g., write *model predictive control*, *depth from defocus*, not *Model Predictive Control* or *Depth from Defocus*) unless they are proper nouns.
    - **No undefined terms in titles:** Never use an acronym or non-standard concept word in a section, subsection, or figure/table title unless it has already been defined in the preceding text.
    - **Plain definitions:** Define non-obvious methods and tests in one plain sentence on first mention.
    - **Bridging analogies for narrow domain terms:** When a precise technical term (e.g., *array-shape bugs*, *CLI wrapper failures*) may feel opaque to broader readers, pair it **once** with a short, hedged parenthetical analogy to a widely understood concept: *"<canonical term> (informally analogous to <familiar concept>)"*. Keep strict 1:1 nomenclature (state the canonical term first and use only that term afterward), always hedge the mapping (*informally analogous to*, *conceptually similar to*, *acting here as*), keep it to 3–8 words, and use it sparingly (at most one or two per subsection).
 3. **Active Voice for Original Contributions:**
    - Make novel work unmistakable: use *"we propose"*, *"we implement"*, *"we design"*, *"For X, we do A; for Y, we do B"* rather than ambiguous passive phrasing that sounds like a citation.
-4. **Prose Punctuation, Lists & Markdown Leaks:**
-   - **No dashes or semicolons in prose.** Use commas or parentheses, or rewrite so the words carry the link between the ideas. Do not just replace every semicolon with a full stop. Hyphens inside words (*state-of-the-art*, *verificou-se*) and numeric ranges like `10--20` stay.
+4. **Prose, Table, Caption & Figure Punctuation, Lists & Markdown Leaks:**
+   - **No dashes or semicolons anywhere** (prose, captions, tables, and figure text alike; more than 3 total in a document is a hard failure). Rewrite into short, standalone sentences with a clear beginning and end, using commas or parentheses only when natural. Do not just swap a semicolon for a full stop. Hyphens inside words (*state-of-the-art*, *verificou-se*) and numeric ranges like `10--20` stay.
    - **Colons** only before an equation or a list.
+   - **Mandatory `writecheck` pass:** Before delivering any report or article draft (use the compiled `.pdf` when working in `.typ`), run `scholar-kit` `writecheck` and fix flagged `HIGH`/`MEDIUM` findings (`PROSE_SEMICOLON`, `PROSE_DASH`, `REPEATED_ACRONYM_DEF`, `MID_SENTENCE_CAPITAL`, `LONG_SENTENCE`).
    - **Lists are uncommon.** They take space and read as informal, so use one only when separating the items clearly improves understanding. This is a judgement, not a ban. Compare three or more items over several attributes in a table, and keep any list a required template asks for.
    - Never leave Markdown syntax (`**...**`, `*...*`) in `.tex` files, and avoid bolding material names or acronyms in running prose.
 5. **Language Standard:**
