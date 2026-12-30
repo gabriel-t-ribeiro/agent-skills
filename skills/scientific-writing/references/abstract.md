@@ -22,6 +22,7 @@ The finding and takeaway together get at least as much space as the approach.
 
 ## What earns a place
 
+- **Scope & generality:** Match the abstract strictly to *this deliverable's* scope (e.g., a standalone state-of-the-art report summarizes the review and gap, not the dissertation's full methodology). Avoid single-case-study percentages or internal tool/group names unless the paper *is* that case study.
 - **Method:** keep only what the reader needs to understand or trust the finding, usually what was compared and on what. Hardware, software, settings, repetitions, metric definitions, and statistical tests belong in Methodology.
 - **Numbers:** zero to two, both carrying the main finding. Prefer a plain ratio (*"a third of the cost"*) to a pair of raw values. Counts of models, tasks, or cases are fine as words.
 - **Names:** write the general idea (*"the smaller model"*) unless the name is the contribution. Leave symbols, configuration labels, and equations to the body.
