@@ -25,6 +25,10 @@ description: Initializes new repositories from presets (or GitHub templates) and
   - Hard no-comments gate (`scripts/check_no_comments.py` allowing only `# noqa`, `# type: ignore`, `# pragma:`)
   - `ty` type checker + `pytest`; `ty` runs automatically before every push (pre-push hook) and in CI
   - `.gitignore`, `.pre-commit-config.yaml`, `.github/workflows/ci.yml` (when GitHub remote is present), `AGENTS.md`
+- `typst` (`presets/typst/`) & `latex` (`presets/latex/`):
+  - Thin `main.typ`/`main.tex` orchestrator, `chapters/`, shared numerical values (`values.typ` / `config/values.tex`), `Makefile` outputting to `output/<name>.pdf`
+  - Alignment-first `AGENTS.md` (evaluator/rubric framing, `/grill-with-docs` → `/to-spec` → `/to-tickets` before major edits, ISO 80000 units, `writecheck --min-ease 35 --max-grade 13` + Pass-2 cold-reader review)
+  - Starter `GLOSSARY.md` (acronyms, canonical terms with avoided synonyms, and symbols) as single source of truth
 
 ---
 

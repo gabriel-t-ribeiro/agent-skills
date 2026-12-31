@@ -42,3 +42,27 @@ This is an original, invented example.
 > A medição com uma câmara dispensa o contacto com a peça e exige apenas equipamento barato e fácil de instalar. Em troca, o resultado depende da qualidade da imagem. A meio metro de distância, a câmara abrange a peça inteira, mas capta também os reflexos da superfície metálica, que se confundem com as arestas a medir. A luz difusa atenua esses reflexos e deixa as arestas visíveis.
 
 The list became one sentence about why the method is attractive. Its weakness then makes image quality matter, the camera position exposes the reflections, and the reflections explain the lighting. Nothing is announced, and the only connectors mark real contrasts. Links like these must come from the source material. Ask for a missing reason rather than inventing a technical claim.
+
+## Sentence-Level Cold-Read Upgrades (Pass 2)
+
+Passing `writecheck` (`FRE`, `FKGL`, `ASL`) only clears a mechanical floor. A sentence can be short and grammatically clean yet still force a first-time reader to pause and unpack it. During Pass 2, rewrite sentences that exhibit any of these four friction patterns:
+
+1. **Noun-stack → action verb.** Abstract noun phrases hide the mechanism; a direct verb lets the reader picture what happened immediately.
+   - *Before:* "Model B had a lower prompt-cache hit rate (48.4% versus 85.7%)..."
+   - *After:* "Model B hit the prompt cache less often (48.4% versus 85.7%)..."
+2. **Weak glue (`and`) → explicit logical link.** Joining a cause and its consequence with `and` forces the reader to infer the link; name the relation (`Because`, `whereas`, `so`).
+   - *Before:* "...and matching cache rates would lower Model B's cost to about \$5016."
+   - *After:* "Because Model B hit the prompt cache less often (48.4% versus 85.7%), matching Model A's cache rate would lower Model B's cost to about \$5016."
+3. **Vague referent → named anchor.** Generic comparatives (*"matching cache rates"*, *"the former"*, *"this value"*) make the reader look back to check which side is meant. Name the exact entity once.
+   - *Before:* "Matching cache rates lowers the cost by half."
+   - *After:* "Matching Model A's cache rate lowers Model B's cost by half."
+4. **Buried actor → actor and action up front.** Do not hide the subject behind an abstract framing clause.
+   - *Before:* "An evaluation of the wall thickness across the three cooling regimes shows a reduction in warpage under uniform cooling."
+   - *After:* "Uniform cooling reduces warpage across all three wall thicknesses."
+
+### Combined example (why Pass 2 matters)
+
+- **Passes `writecheck`, still stiff:** "Carbon had a lower prompt-cache hit rate (48.4% versus 85.7%), and matching cache rates would lower Carbon's cost to about \$5016."
+- **After Pass 2:** "Because Carbon hit the prompt cache less often (48.4% versus 85.7%), matching Hydrogen's cache rate would lower Carbon's cost to about \$5016."
+
+Same facts, same numbers, same formal register, and almost the same word count—yet a cold reader grasps the cause, the comparison, and the target baseline in a single pass.

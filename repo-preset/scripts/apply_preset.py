@@ -220,19 +220,23 @@ def apply_preset(
                 shutil.copy2(item, dst)
 
         effective_name = project_name or target.name
-        if not dry_run and (target / "pyproject.toml").exists():
-            text = (target / "pyproject.toml").read_text(encoding="utf-8")
-            (target / "pyproject.toml").write_text(
-                text.replace('name = "python-project"', f'name = "{effective_name}"', 1),
-                encoding="utf-8",
-            )
-        scaffold_new_project(target, effective_name, dry_run)
+        if "pyproject.toml" in preset_files:
+            if not dry_run and (target / "pyproject.toml").exists():
+                text = (target / "pyproject.toml").read_text(encoding="utf-8")
+                (target / "pyproject.toml").write_text(
+                    text.replace('name = "python-project"', f'name = "{effective_name}"', 1),
+                    encoding="utf-8",
+                )
+            scaffold_new_project(target, effective_name, dry_run)
         print(f"{'[DRY-RUN] Would initialize' if dry_run else 'Initialized'} {target} with preset '{preset_name}'")
         return 0
 
-    merge_gitignore(preset_files[".gitignore"], target / ".gitignore", dry_run)
-    merge_pyproject(preset_files["pyproject.toml"], target / "pyproject.toml", dry_run)
-    merge_agent_instructions(preset_files["AGENTS.md"], target, dry_run)
+    if ".gitignore" in preset_files:
+        merge_gitignore(preset_files[".gitignore"], target / ".gitignore", dry_run)
+    if "pyproject.toml" in preset_files:
+        merge_pyproject(preset_files["pyproject.toml"], target / "pyproject.toml", dry_run)
+    if "AGENTS.md" in preset_files:
+        merge_agent_instructions(preset_files["AGENTS.md"], target, dry_run)
 
     handled = {".gitignore", "pyproject.toml", "AGENTS.md", ".github/workflows/ci.yml"}
     rel_files = sorted(rel_str for rel_str in preset_files if rel_str not in handled)
