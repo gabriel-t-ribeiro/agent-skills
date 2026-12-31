@@ -13,6 +13,7 @@ Instead of copy-pasting prompts across projects, `./install.sh` installs every s
 - **`evidence-ledger`** — Builds and deterministically verifies a NotebookLM-style `evidence_ledger.md` mapping claims to exact verbatim PDF phrases, page numbers, scope/caveats, and human review status.
 - **`notebooklm-claim-checker`** — Verifies scientific claims against curated sources in Google NotebookLM and persists cited passages to `evidence_ledger.md`.
 - **`consensus-claim-checker`** — Verifies scientific claims against Consensus literature (MCP default with browser fallback), extracts exact BibTeX citations, and persists cited passages to `evidence_ledger.md`.
+- **`systematic-sota-search`** — Runs and audits reproducible Scopus and Web of Science Core Collection queries via the browser subagent, diffs counts against the verified search log, screens records, and reconciles query tables and funnel figures.
 - **`paper-speed-reading`** — Triages and coaches 3-pass critical reading of research papers.
 - **`zotero-note-extractor`** — Extracts PDF highlights, comments, and annotations directly from local Zotero 7 SQLite databases.
 - **`scholar-kit`** — Bilingual (EN / PT-PT) readability, ADPE style, and PT-BR/AI-ism checks plus university vault automation.
