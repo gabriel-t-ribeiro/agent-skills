@@ -10,4 +10,4 @@
 - Follow `scientific-writing` (MVC, Cold-Reader Standard, Two-Pass Editing Workflow) and `great-graphs` (document-wide color coherence).
 - Always use `\autoref{fig:...}`, `\autoref{tab:...}`, `\autoref{sec:...}`, and `\autoref{eq:...}`.
 - Follow ISO 80000 units: upright units without brackets in prose via `\qty{<value>}{<unit>}` (`siunitx`), and slash notation in plot axes and table headers (e.g., `Time / s`).
-- Run `writecheck "<file.tex>" --min-ease 35 --max-grade 13` and a Pass-2 cold-reader review before delivery, then `make build` and `make clean` (or `build_paper.py`) so the rendered PDF stays in `output/<name>.pdf` without auxiliary files.
+- Run `writecheck "<file.tex>" --min-ease 40 --max-grade 12` and a Pass-2 cold-reader review before delivery, then `make build` and `make clean` (or `build_paper.py`) so the rendered PDF stays in `output/<name>.pdf` without auxiliary files.

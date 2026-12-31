@@ -11,4 +11,4 @@
 - Follow `scientific-writing` (MVC, Cold-Reader Standard, Two-Pass Editing Workflow) and `great-graphs` (document-wide color coherence).
 - Use `@fig:...`, `@tab:...`, `@sec:...`, and `@eq:...` for cross-references.
 - Use upright descriptive subscripts in math (`$h_"min"$`) and ISO 80000 units: upright units without brackets in prose (e.g., `15~min`, `0.42~s`), and slash notation in plot axes and table headers (e.g., `Time / s`).
-- Build with `make build` (`output/<name>.pdf`), then run `writecheck output/<name>.pdf --min-ease 35 --max-grade 13` and a Pass-2 cold-reader review before delivery.
+- Run `writecheck main.typ --min-ease 40 --max-grade 12` (native `.typ` parsing, including `;`/dash checks inside figures and tables) and a Pass-2 cold-reader review before delivery, then build with `make build` (`output/<name>.pdf`).
